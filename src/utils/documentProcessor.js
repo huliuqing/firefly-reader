@@ -112,27 +112,36 @@ class WordProcessor {
    * @returns {Promise<Object>} 处理结果
    */
   async process(file) {
+    let mammoth = null;
+    
     try {
       console.log('开始处理Word文件:', file.name);
       
-      // 模拟Word处理过程
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // 动态导入mammoth库
+      const mammothModule = await import('mammoth');
+      mammoth = mammothModule.default || mammothModule;
       
-      // 返回模拟的处理结果
+      // 读取文件为ArrayBuffer
+      const arrayBuffer = await this.readFileAsArrayBuffer(file);
+      
+      // 使用mammoth解析Word文档
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      
+      // 将文本按段落分割
+      const paragraphs = result.value
+        .split('\n')
+        .filter(paragraph => paragraph.trim() !== '')
+        .map(paragraph => paragraph.trim());
+      
+      // 返回处理结果
       return {
         success: true,
-        content: [
-          '这是Word文档的内容',
-          '文档格式已被解析',
-          '文本内容提取成功',
-          '可用于语音朗读',
-          '处理完成'
-        ],
+        content: paragraphs,
         metadata: {
           title: file.name,
           created: new Date().toISOString(),
           modified: new Date().toISOString(),
-          pages: 3
+          pages: Math.ceil(paragraphs.length / 10) // 粗略估算页数
         }
       };
     } catch (error) {
@@ -142,6 +151,20 @@ class WordProcessor {
         error: '无法处理Word文件: ' + error.message
       };
     }
+  }
+  
+  /**
+   * 将File对象读取为ArrayBuffer
+   * @param {File} file - 要读取的文件
+   * @returns {Promise<ArrayBuffer>} 文件的ArrayBuffer
+   */
+  readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = event => resolve(event.target.result);
+      reader.onerror = error => reject(error);
+      reader.readAsArrayBuffer(file);
+    });
   }
 }
 
