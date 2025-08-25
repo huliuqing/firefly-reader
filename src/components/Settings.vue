@@ -277,8 +277,6 @@ export default {
         { label: '粤语', value: 'cantonese', icon: 'fa fa-language' },
         { label: '日语', value: 'japanese', icon: 'fa fa-language' },
         { label: '英语', value: 'english', icon: 'fa fa-globe' },
-        { label: '吴语', value: 'wu', icon: 'fa fa-language' },
-        { label: '闽南语', value: 'minnan', icon: 'fa fa-language' }
       ],
       performanceModes: [
         { label: '性能优先', value: 'performance' },

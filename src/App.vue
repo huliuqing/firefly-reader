@@ -115,7 +115,7 @@
 
     <footer class="border-t border-primary/20 py-6 mt-12">
       <div class="container mx-auto px-4 text-center text-gray-400 text-sm">
-        <p>萤火虫 - 让声音更有温度 © 2023</p>
+        <p>萤火虫 - 让声音更有温度 © 2025</p>
       </div>
     </footer>
   </div>

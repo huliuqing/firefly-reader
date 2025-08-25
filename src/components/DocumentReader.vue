@@ -17,22 +17,6 @@
           </button>
           <button 
             class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
-            aria-label="保存文档"
-            @click="saveDocument"
-          >
-            <i class="fa fa-save mr-2" aria-hidden="true"></i>
-            <span>保存</span>
-          </button>
-          <button 
-            class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
-            aria-label="分享文档"
-            @click="shareDocument"
-          >
-            <i class="fa fa-share-alt mr-2" aria-hidden="true"></i>
-            <span>分享</span>
-          </button>
-          <button 
-            class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
             aria-label="书签管理"
             @click="toggleBookmarkManager"
           >
@@ -617,28 +601,6 @@ export default {
       // 显示提示
       userExperience.showToast(`已跳转到第${page}页`, 'info');
     },
-    saveDocument() {
-      console.log('保存文档');
-      
-      // 语音提示
-      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
-        accessibility.speak('文档已保存');
-      }
-      
-      // 显示提示
-      userExperience.showToast('文档已保存', 'success');
-    },
-    shareDocument() {
-      console.log('分享文档');
-      
-      // 语音提示
-      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
-        accessibility.speak('正在分享文档');
-      }
-      
-      // 显示提示
-      userExperience.showToast('正在分享文档', 'info');
-    },
     loadDocument(document) {
       this.currentDocument = document;
       this.currentSegmentIndex = 0;
@@ -972,6 +934,11 @@ export default {
     const settings = storage.getSettings();
     if (settings && settings.speechOptimizationLevel !== undefined) {
       this.speechOptimizationLevel = settings.speechOptimizationLevel;
+    }
+    
+    // 初始化播放速度为设置中的默认语速
+    if (this.settings && this.settings.defaultSpeed !== undefined) {
+      this.playSpeed = this.settings.defaultSpeed;
     }
   },
   props: {

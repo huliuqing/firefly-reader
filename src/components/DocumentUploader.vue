@@ -70,7 +70,7 @@
             <div class="flex items-center">
               <template v-if="file.status === 'completed'">
                 <button 
-                  class="text-primary hover:text-secondary transition-tech focus-visible-outline p-2 rounded"
+                  class="text-primary hover:text-secondary transition-tech focus-visible-outline p-4 rounded-lg text-2xl bg-primary/10 hover:bg-primary/20 border-2 border-primary/30 hover:border-primary"
                   :aria-label="`阅读文档 ${file.name}`"
                   @click="readDocument(file)"
                 >
