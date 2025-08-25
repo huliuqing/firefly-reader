@@ -52,7 +52,7 @@
       <div class="border-b border-primary/20 pb-4 mb-6">
         <h4 class="text-lg font-medium mb-1">{{ currentDocument ? currentDocument.name : '请选择文档' }}</h4>
         <p class="text-sm text-gray-400" v-if="currentDocument">
-          共 {{ currentDocument.metadata?.pages || 'N' }} 页 · 上次阅读至第 {{ lastReadPage }} 页
+          共 {{ currentDocument.pages || currentDocument.metadata?.pages || 'N' }} 页 · 上次阅读至第 {{ currentPage }} 页
         </p>
       </div>
 
@@ -352,7 +352,6 @@ export default {
   data() {
     return {
       currentDocument: null,
-      lastReadPage: 1,
       currentPage: 1,
       isPlaying: false,
       isProcessing: false,
@@ -385,7 +384,7 @@ export default {
     pageNumbers() {
       if (!this.currentDocument) return [];
       
-      const totalPages = this.currentDocument.metadata?.pages || 10;
+      const totalPages = this.currentDocument.pages || this.currentDocument.metadata?.pages || 1;
       const pages = [];
       const start = Math.max(1, this.currentPage - 1);
       const end = Math.min(totalPages, start + 2);
