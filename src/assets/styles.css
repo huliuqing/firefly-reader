@@ -1,0 +1,93 @@
+/* 创建样式文件以支持高对比度模式 */
+:root {
+  --color-primary: #7272AA;
+  --color-secondary: #5A5AA5;
+  --color-dark: #0F172A;
+  --color-darker: #020617;
+  --color-light: #F1F5F9;
+  --color-accent: #F43F5E;
+  --color-background: #0F172A;
+  --color-foreground: #F1F5F9;
+  --color-border: rgba(114, 114, 170, 0.2);
+}
+
+/* 高对比度模式样式 */
+body.high-contrast {
+  --color-background: #000000;
+  --color-foreground: #FFFFFF;
+  --color-primary: #FFFF00;
+  --color-secondary: #00FFFF;
+  --color-accent: #FF0000;
+  --color-border: #FFFFFF;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* 焦点增强 */
+.focus-visible-enhanced:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 高对比度模式下的焦点增强 */
+body.high-contrast .focus-visible-enhanced:focus {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* 按钮样式增强 */
+.btn-high-contrast {
+  border: 2px solid var(--color-foreground);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.btn-high-contrast:hover {
+  background-color: var(--color-primary);
+  color: var(--color-background);
+}
+
+/* 文本对比度增强 */
+.high-contrast-text {
+  color: var(--color-foreground);
+  text-shadow: none;
+}
+
+/* 链接样式增强 */
+.high-contrast a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.high-contrast a:hover {
+  color: var(--color-secondary);
+}
+
+/* 表单控件增强 */
+.high-contrast input,
+.high-contrast textarea,
+.high-contrast select {
+  border: 2px solid var(--color-foreground);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.high-contrast input:focus,
+.high-contrast textarea:focus,
+.high-contrast select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+}
+
+/* 进度条增强 */
+.high-contrast .progress-bar {
+  border: 1px solid var(--color-foreground);
+}
+
+.high-contrast .progress-fill {
+  background-color: var(--color-primary);
+}

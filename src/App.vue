@@ -90,6 +90,8 @@ import DocumentUploader from './components/DocumentUploader.vue';
 import DocumentReader from './components/DocumentReader.vue';
 import Settings from './components/Settings.vue';
 import HelpAndFeedback from './components/HelpAndFeedback.vue';
+import themeManager from './utils/theme.js';
+import accessibility from './utils/accessibility.js';
 
 export default {
   name: 'App',
@@ -109,16 +111,31 @@ export default {
   methods: {
     toggleContrastMode() {
       this.highContrastMode = !this.highContrastMode;
-      document.body.classList.toggle('high-contrast', this.highContrastMode);
+      themeManager.toggleHighContrastMode(this.highContrastMode);
+      
+      // 语音提示
+      if (accessibility.isSupported()) {
+        accessibility.speak(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`);
+      }
     },
     toggleVoiceGuide() {
       this.voiceGuideEnabled = !this.voiceGuideEnabled;
-      console.log('语音引导已' + (this.voiceGuideEnabled ? '启用' : '禁用'));
+      accessibility.setVoiceGuide(this.voiceGuideEnabled);
+      
+      // 语音提示
+      if (accessibility.isSupported()) {
+        accessibility.speak(`语音引导已${this.voiceGuideEnabled ? '启用' : '禁用'}`);
+      }
     },
     readDocument(file) {
       // 处理阅读文档事件
       this.currentDocument = file;
       console.log('准备阅读文档:', file.name);
+      
+      // 语音提示
+      if (accessibility.isSupported()) {
+        accessibility.speak(`准备阅读文档: ${file.name}`);
+      }
       
       // 滚动到阅读器位置
       this.$nextTick(() => {
@@ -131,10 +148,28 @@ export default {
     onSettingsSaved(settings) {
       // 处理设置保存事件
       console.log('设置已保存:', settings);
+      
+      // 应用高对比度设置
+      if (settings.highContrastMode !== undefined) {
+        this.highContrastMode = settings.highContrastMode;
+        themeManager.toggleHighContrastMode(settings.highContrastMode);
+      }
+      
+      // 应用语音引导设置
+      if (settings.voiceGuide !== undefined) {
+        this.voiceGuideEnabled = settings.voiceGuide;
+        accessibility.setVoiceGuide(settings.voiceGuide);
+      }
     },
     onDocumentsCleared() {
       // 处理文档记录清除事件
       console.log('文档记录已清除');
+      
+      // 语音提示
+      if (accessibility.isSupported()) {
+        accessibility.speak('文档记录已清除');
+      }
+      
       // 重置当前文档
       this.currentDocument = null;
     }
@@ -154,7 +189,18 @@ export default {
       }
     });
     
+    // 加载主题设置
+    const savedHighContrastMode = themeManager.loadSettings();
+    if (savedHighContrastMode) {
+      this.highContrastMode = true;
+    }
+    
     console.log('萤火虫应用已加载');
+    
+    // 页面加载完成语音提示
+    if (accessibility.isSupported()) {
+      accessibility.speak('萤火虫应用已加载完成，欢迎使用');
+    }
   }
 }
 </script>
@@ -163,6 +209,10 @@ export default {
 /* 高对比度模式样式 */
 body.high-contrast {
   filter: contrast(1.2) saturate(1.2);
+}
+
+body.default-contrast {
+  filter: none;
 }
 
 .text-shadow {
@@ -194,5 +244,18 @@ body.high-contrast {
 
 .shadow-glow-sm {
   box-shadow: 0 0 5px rgba(114, 114, 170, 0.5);
+}
+
+/* 屏幕阅读器专用样式 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 </style>

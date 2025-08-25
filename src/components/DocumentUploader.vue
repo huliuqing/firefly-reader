@@ -11,6 +11,8 @@
         @dragover.prevent="handleDragOver"
         @drop.prevent="handleDrop"
         @click="triggerFileSelect"
+        @keydown.enter="triggerFileSelect"
+        @keydown.space="triggerFileSelect"
         tabindex="0"
         role="button"
         aria-label="拖拽文件到此处或点击选择文件上传"
@@ -39,6 +41,7 @@
             multiple 
             accept=".pdf,.jpg,.jpeg,.png,.docx"
             @change="handleFileSelect"
+            aria-label="文件选择器"
           >
         </div>
       </div>
@@ -51,6 +54,7 @@
             v-for="(file, index) in uploadedFiles" 
             :key="index"
             class="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10 hover:border-primary/30 transition-tech"
+            :aria-label="`${file.name}, ${formatFileSize(file.size)}, ${getFileStatusText(file.status)}`"
           >
             <div class="flex items-center">
               <div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary mr-3">
@@ -79,6 +83,11 @@
                     <div 
                       class="h-full bg-gradient-to-r from-primary to-secondary rounded-full" 
                       :style="{ width: file.progress + '%' }"
+                      :aria-label="`处理进度 ${file.progress}%`"
+                      role="progressbar"
+                      :aria-valuenow="file.progress"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
                     ></div>
                   </div>
                 </div>
@@ -103,6 +112,7 @@
 <script>
 import documentProcessor from '../utils/documentProcessor.js';
 import storage from '../utils/storage.js';
+import accessibility from '../utils/accessibility.js';
 
 export default {
   name: 'DocumentUploader',
@@ -114,6 +124,11 @@ export default {
   methods: {
     triggerFileSelect() {
       this.$refs.fileInput.click();
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak('请选择要上传的文件');
+      }
     },
     handleFileSelect(event) {
       const files = event.target.files;
@@ -125,6 +140,11 @@ export default {
     handleDrop(event) {
       const files = event.dataTransfer.files;
       this.processFiles(files);
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`已拖拽${files.length}个文件，正在处理中`);
+      }
     },
     processFiles(files) {
       // 处理选择的文件
@@ -145,6 +165,11 @@ export default {
     },
     async simulateProcessing(fileInfo) {
       try {
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`正在处理文件 ${fileInfo.name}`);
+        }
+        
         // 模拟处理过程
         const interval = setInterval(() => {
           if (fileInfo.progress < 90) {
@@ -170,16 +195,31 @@ export default {
           
           // 保存到本地存储
           storage.saveDocument(fileInfo);
+          
+          // 语音提示
+          if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+            accessibility.speak(`文件 ${fileInfo.name} 处理完成`);
+          }
         } else {
           fileInfo.status = 'error';
           fileInfo.progress = 0;
           fileInfo.error = result.error;
+          
+          // 语音提示
+          if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+            accessibility.speak(`文件 ${fileInfo.name} 处理失败`);
+          }
         }
       } catch (error) {
         console.error('文件处理失败:', error);
         fileInfo.status = 'error';
         fileInfo.progress = 0;
         fileInfo.error = '文件处理失败: ' + error.message;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`文件 ${fileInfo.name} 处理失败`);
+        }
       }
     },
     formatFileSize(bytes) {
@@ -235,12 +275,22 @@ export default {
     readDocument(file) {
       // 触发阅读文档事件
       this.$emit('read-document', file);
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`准备阅读文档 ${file.name}`);
+      }
     },
     retryUpload(file) {
       // 重新上传文件
       file.status = 'processing';
       file.progress = 0;
       this.simulateProcessing(file);
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`重新上传文件 ${file.name}`);
+      }
     }
   },
   mounted() {

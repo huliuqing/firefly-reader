@@ -118,6 +118,7 @@
               'bg-primary/10 border-l-4 border-primary': currentSegmentIndex === index,
               'bg-dark/50': currentSegmentIndex !== index
             }"
+            :aria-label="`第${index + 1}段，内容：${paragraph}`"
           >
             {{ paragraph }}
           </p>
@@ -151,6 +152,7 @@
             }"
             @click="goToPage(page)"
             :disabled="isProcessing"
+            :aria-label="`第${page}页`"
           >
             {{ page }}
           </button>
@@ -173,6 +175,7 @@
 <script>
 import speechSynthesizer from '../utils/speechSynthesizer.js';
 import storage from '../utils/storage.js';
+import accessibility from '../utils/accessibility.js';
 
 export default {
   name: 'DocumentReader',
@@ -215,10 +218,20 @@ export default {
         // 暂停播放
         speechSynthesizer.pause();
         this.isPlaying = false;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak('播放已暂停');
+        }
       } else {
         // 开始播放
         this.isPlaying = true;
         speechSynthesizer.setRate(this.playSpeed);
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak('开始播放');
+        }
         
         // 从当前段落开始播放
         await this.playSegment(this.currentSegmentIndex);
@@ -233,6 +246,11 @@ export default {
       this.currentSegmentIndex = index;
       const text = this.currentDocument.content[index];
       
+      // 语音提示当前段落
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`第${index + 1}段`);
+      }
+      
       speechSynthesizer.speak(text, async () => {
         // 当前段落播放完成
         if (this.isPlaying && index < this.currentDocument.content.length - 1) {
@@ -241,6 +259,11 @@ export default {
         } else {
           // 播放完成
           this.isPlaying = false;
+          
+          // 语音提示
+          if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+            accessibility.speak('播放完成');
+          }
         }
       });
     },
@@ -249,6 +272,11 @@ export default {
       
       if (this.currentSegmentIndex > 0) {
         this.currentSegmentIndex--;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`已跳转到第${this.currentSegmentIndex + 1}段`);
+        }
       }
     },
     nextSegment() {
@@ -256,40 +284,85 @@ export default {
       
       if (this.currentSegmentIndex < (this.currentDocument.content.length - 1)) {
         this.currentSegmentIndex++;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`已跳转到第${this.currentSegmentIndex + 1}段`);
+        }
       }
     },
     toggleBookmark() {
       this.isBookmarked = !this.isBookmarked;
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`书签已${this.isBookmarked ? '添加' : '移除'}`);
+      }
     },
     generateSummary() {
       // 生成文档摘要
       console.log('生成文档摘要');
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak('正在生成文档摘要');
+      }
     },
     previousPage() {
       if (this.currentPage > 1) {
         this.currentPage--;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`已跳转到第${this.currentPage}页`);
+        }
       }
     },
     nextPage() {
       const totalPages = this.currentDocument?.metadata?.pages || 10;
       if (this.currentPage < totalPages) {
         this.currentPage++;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak(`已跳转到第${this.currentPage}页`);
+        }
       }
     },
     goToPage(page) {
       this.currentPage = page;
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`已跳转到第${page}页`);
+      }
     },
     saveDocument() {
       console.log('保存文档');
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak('文档已保存');
+      }
     },
     shareDocument() {
       console.log('分享文档');
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak('正在分享文档');
+      }
     },
     loadDocument(document) {
       this.currentDocument = document;
       this.currentSegmentIndex = 0;
       this.currentPage = 1;
       this.currentSection.title = document.name;
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(`已加载文档 ${document.name}`);
+      }
     }
   },
   mounted() {
@@ -315,6 +388,11 @@ export default {
     // 检查浏览器是否支持Web Speech API
     if (!speechSynthesizer.isSupported()) {
       console.warn('当前浏览器不支持Web Speech API，语音朗读功能可能无法正常使用');
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak('当前浏览器不支持语音朗读功能');
+      }
     }
   },
   props: {
@@ -334,6 +412,12 @@ export default {
     },
     playSpeed(newSpeed) {
       speechSynthesizer.setRate(newSpeed);
+    },
+    currentSegmentIndex(newIndex) {
+      // 当前段落变化时的处理
+      this.$nextTick(() => {
+        // 可以在这里添加聚焦或其他操作
+      });
     }
   }
 }

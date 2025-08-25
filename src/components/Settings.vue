@@ -49,6 +49,7 @@
                 step="0.1" 
                 v-model="defaultSpeed"
                 class="w-full accent-primary focus-visible-outline"
+                aria-label="调节默认语速"
               >
             </div>
           </div>
@@ -71,6 +72,7 @@
                   type="checkbox" 
                   class="sr-only peer"
                   v-model="autoPlayNext"
+                  aria-label="切换自动播放下一段"
                 >
                 <div 
                   class="block bg-primary/10 border border-primary/30 rounded-full w-full h-full peer-checked:bg-primary transition-tech"
@@ -93,6 +95,7 @@
                   type="checkbox" 
                   class="sr-only peer"
                   v-model="highContrastMode"
+                  aria-label="切换高对比度模式"
                 >
                 <div 
                   class="block bg-primary/10 border border-primary/30 rounded-full w-full h-full peer-checked:bg-primary transition-tech"
@@ -116,6 +119,7 @@
                   class="sr-only peer"
                   v-model="voiceGuide"
                   checked
+                  aria-label="切换语音引导"
                 >
                 <div 
                   class="block bg-primary/10 border border-primary/30 rounded-full w-full h-full peer-checked:bg-primary transition-tech"
@@ -129,6 +133,7 @@
             <button 
               class="w-full flex items-center justify-center p-3 border border-accent/20 rounded-lg text-gray-300 hover:bg-accent/5 hover:text-accent transition-tech focus-visible-outline"
               @click="clearRecentDocuments"
+              aria-label="清除最近文档记录"
             >
               <i class="fa fa-trash-o text-accent mr-3" aria-hidden="true"></i>
               <span>清除最近文档记录</span>
@@ -141,12 +146,14 @@
         <button 
           class="px-5 py-2.5 bg-primary/10 text-gray-300 rounded-lg border border-primary/20 hover:bg-primary/20 hover:text-primary transition-tech focus-visible-outline mr-3"
           @click="resetSettings"
+          aria-label="重置为默认值"
         >
           重置为默认值
         </button>
         <button 
           class="px-5 py-2.5 bg-primary hover:bg-secondary text-white rounded-lg shadow-glow-sm transition-tech focus-visible-outline"
           @click="saveSettings"
+          aria-label="保存设置"
         >
           保存设置
         </button>
@@ -158,6 +165,8 @@
 <script>
 import storage from '../utils/storage.js';
 import speechSynthesizer from '../utils/speechSynthesizer.js';
+import themeManager from '../utils/theme.js';
+import accessibility from '../utils/accessibility.js';
 
 export default {
   name: 'Settings',
@@ -181,6 +190,11 @@ export default {
       storage.clearDocuments();
       console.log('最近文档记录已清除');
       
+      // 语音提示
+      if (accessibility.isSupported() && this.voiceGuide) {
+        accessibility.speak('最近文档记录已清除');
+      }
+      
       // 触发事件通知其他组件
       this.$emit('documents-cleared');
     },
@@ -193,6 +207,11 @@ export default {
       this.voiceGuide = true;
       
       console.log('重置为默认值');
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.voiceGuide) {
+        accessibility.speak('设置已重置为默认值');
+      }
     },
     saveSettings() {
       // 保存设置
@@ -212,6 +231,11 @@ export default {
       
       console.log('设置已保存:', settings);
       
+      // 语音提示
+      if (accessibility.isSupported() && this.voiceGuide) {
+        accessibility.speak('设置已保存');
+      }
+      
       // 触发保存事件
       this.$emit('settings-saved', settings);
     },
@@ -221,11 +245,10 @@ export default {
       speechSynthesizer.setRate(settings.defaultSpeed);
       
       // 应用界面设置
-      if (settings.highContrastMode) {
-        document.body.classList.add('high-contrast');
-      } else {
-        document.body.classList.remove('high-contrast');
-      }
+      themeManager.toggleHighContrastMode(settings.highContrastMode);
+      
+      // 应用语音引导设置
+      accessibility.setVoiceGuide(settings.voiceGuide);
     },
     loadSettings() {
       // 从本地存储加载设置
@@ -249,11 +272,21 @@ export default {
       if (e.ctrlKey && e.key === 'h') {
         e.preventDefault();
         this.highContrastMode = !this.highContrastMode;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.voiceGuide) {
+          accessibility.speak(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`);
+        }
       }
       // Ctrl+G 切换语音引导
       else if (e.ctrlKey && e.key === 'g') {
         e.preventDefault();
         this.voiceGuide = !this.voiceGuide;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.voiceGuide) {
+          accessibility.speak(`语音引导已${this.voiceGuide ? '启用' : '禁用'}`);
+        }
       }
     });
     
@@ -262,11 +295,10 @@ export default {
   },
   watch: {
     highContrastMode(newVal) {
-      if (newVal) {
-        document.body.classList.add('high-contrast');
-      } else {
-        document.body.classList.remove('high-contrast');
-      }
+      themeManager.toggleHighContrastMode(newVal);
+    },
+    voiceGuide(newVal) {
+      accessibility.setVoiceGuide(newVal);
     }
   }
 }

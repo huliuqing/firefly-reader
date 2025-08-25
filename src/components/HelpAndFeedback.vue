@@ -5,163 +5,133 @@
         <i class="fa fa-question-circle text-primary mr-3" aria-hidden="true"></i> 帮助与反馈
       </h3>
 
-      <div class="grid md:grid-cols-3 gap-6">
+      <div class="grid md:grid-cols-2 gap-8">
         <!-- 使用指南 -->
-        <div 
-          class="border border-primary/20 rounded-lg p-5 hover:border-primary/40 hover:bg-primary/5 transition-tech cursor-pointer"
-          @click="showGuide"
-        >
-          <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
-            <i class="fa fa-book" aria-hidden="true"></i>
-          </div>
-          <h4 class="text-lg font-medium mb-2">使用指南</h4>
-          <p class="text-gray-400 mb-4 text-sm">详细了解如何使用萤火虫的各项功能，快速掌握操作技巧</p>
-          <a href="#" class="text-primary hover:text-secondary text-sm font-medium flex items-center transition-tech focus-visible-outline">
-            <span>查看指南</span>
-            <i class="fa fa-arrow-right ml-1" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <!-- 键盘操作 -->
-        <div 
-          class="border border-primary/20 rounded-lg p-5 hover:border-primary/40 hover:bg-primary/5 transition-tech cursor-pointer"
-          @click="showKeyboardShortcuts"
-        >
-          <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
-            <i class="fa fa-keyboard-o" aria-hidden="true"></i>
-          </div>
-          <h4 class="text-lg font-medium mb-2">键盘操作</h4>
-          <p class="text-gray-400 mb-4 text-sm">完整的键盘快捷键列表，帮助您更高效地使用系统</p>
-          <a href="#" class="text-primary hover:text-secondary text-sm font-medium flex items-center transition-tech focus-visible-outline">
-            <span>查看快捷键</span>
-            <i class="fa fa-arrow-right ml-1" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <!-- 用户反馈 -->
-        <div 
-          class="border border-primary/20 rounded-lg p-5 hover:border-primary/40 hover:bg-primary/5 transition-tech cursor-pointer"
-          @click="showFeedbackForm"
-        >
-          <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
-            <i class="fa fa-comment-o" aria-hidden="true"></i>
-          </div>
-          <h4 class="text-lg font-medium mb-2">用户反馈</h4>
-          <p class="text-gray-400 mb-4 text-sm">提交您的使用体验和建议，帮助我们不断改进</p>
-          <a href="#" class="text-primary hover:text-secondary text-sm font-medium flex items-center transition-tech focus-visible-outline">
-            <span>提交反馈</span>
-            <i class="fa fa-arrow-right ml-1" aria-hidden="true"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- 快捷键参考 -->
-      <div class="mt-8 p-5 bg-primary/5 rounded-lg border border-primary/10">
-        <h4 class="text-lg font-medium mb-4">常用快捷键</h4>
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div class="flex justify-between">
-            <span>播放/暂停</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+P</kbd>
-          </div>
-          <div class="flex justify-between">
-            <span>下一段</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+→</kbd>
-          </div>
-          <div class="flex justify-between">
-            <span>上一段</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+←</kbd>
-          </div>
-          <div class="flex justify-between">
-            <span>上传文档</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+U</kbd>
-          </div>
-          <div class="flex justify-between">
-            <span>切换高对比度</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+H</kbd>
-          </div>
-          <div class="flex justify-between">
-            <span>切换语音引导</span>
-            <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+G</kbd>
-          </div>
-        </div>
-      </div>
-
-      <!-- 反馈表单模态框 -->
-      <div 
-        v-if="showFeedbackModal"
-        class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
-      >
-        <div 
-          class="bg-darker rounded-lg border border-primary/20 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="feedback-modal-title"
-        >
-          <div class="p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 id="feedback-modal-title" class="text-xl font-bold flex items-center">
-                <i class="fa fa-comment-o text-primary mr-3" aria-hidden="true"></i> 用户反馈
-              </h3>
-              <button 
-                class="text-gray-400 hover:text-white focus-visible-outline"
-                @click="closeFeedbackModal"
-                aria-label="关闭"
-              >
-                <i class="fa fa-times" aria-hidden="true"></i>
-              </button>
+        <div>
+          <h4 class="text-lg font-medium mb-4 pb-2 border-b border-primary/20">使用指南</h4>
+          
+          <div class="space-y-4">
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+              <h5 class="font-medium mb-2 flex items-center">
+                <i class="fa fa-upload text-primary mr-2" aria-hidden="true"></i>
+                上传文档
+              </h5>
+              <ol class="list-decimal list-inside space-y-1 text-sm text-gray-300">
+                <li>点击首页"文档上传"区域或使用快捷键 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+U</kbd></li>
+                <li>选择PDF、图片或Word文档</li>
+                <li>等待系统处理完成</li>
+                <li>点击"播放"按钮开始阅读</li>
+              </ol>
             </div>
-
-            <div class="space-y-4">
-              <div>
-                <label for="feedback-name" class="block text-sm font-medium mb-1">姓名（可选）</label>
-                <input 
-                  type="text" 
-                  id="feedback-name"
-                  v-model="feedbackForm.name"
-                  class="w-full bg-dark border border-primary/20 rounded-lg px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="您的姓名"
-                >
-              </div>
-
-              <div>
-                <label for="feedback-email" class="block text-sm font-medium mb-1">邮箱（可选）</label>
-                <input 
-                  type="email" 
-                  id="feedback-email"
-                  v-model="feedbackForm.email"
-                  class="w-full bg-dark border border-primary/20 rounded-lg px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="您的邮箱"
-                >
-              </div>
-
-              <div>
-                <label for="feedback-content" class="block text-sm font-medium mb-1">反馈内容 *</label>
+            
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+              <h5 class="font-medium mb-2 flex items-center">
+                <i class="fa fa-book text-primary mr-2" aria-hidden="true"></i>
+                阅读文档
+              </h5>
+              <ol class="list-decimal list-inside space-y-1 text-sm text-gray-300">
+                <li>使用播放控制按钮控制朗读</li>
+                <li>通过 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+P</kbd> 快捷键播放/暂停</li>
+                <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+←</kbd> 和 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+Shift+→</kbd> 切换段落</li>
+                <li>调节语速滑块控制朗读速度</li>
+              </ol>
+            </div>
+            
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+              <h5 class="font-medium mb-2 flex items-center">
+                <i class="fa fa-cog text-primary mr-2" aria-hidden="true"></i>
+                个性化设置
+              </h5>
+              <ul class="list-disc list-inside space-y-1 text-sm text-gray-300">
+                <li>在"设置"页面调整语音类型和默认语速</li>
+                <li>开启高对比度模式以获得更好的视觉体验</li>
+                <li>启用语音引导获取操作提示</li>
+                <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+H</kbd> 快捷键切换高对比度模式</li>
+                <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+G</kbd> 快捷键切换语音引导</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 键盘快捷键 -->
+        <div>
+          <h4 class="text-lg font-medium mb-4 pb-2 border-b border-primary/20">键盘快捷键</h4>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-primary/10">
+                  <th class="p-3 text-left font-medium">快捷键</th>
+                  <th class="p-3 text-left font-medium">功能说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+U</kbd>
+                  </td>
+                  <td class="p-3">上传文档</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+P</kbd>
+                  </td>
+                  <td class="p-3">播放/暂停</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+←</kbd>
+                  </td>
+                  <td class="p-3">上一段</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+→</kbd>
+                  </td>
+                  <td class="p-3">下一段</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+H</kbd>
+                  </td>
+                  <td class="p-3">切换高对比度模式</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+G</kbd>
+                  </td>
+                  <td class="p-3">切换语音引导</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- 用户反馈 -->
+          <div class="mt-8">
+            <h4 class="text-lg font-medium mb-4 pb-2 border-b border-primary/20">用户反馈</h4>
+            
+            <form @submit.prevent="submitFeedback">
+              <div class="mb-4">
+                <label for="feedback" class="block text-sm font-medium mb-2">反馈内容</label>
                 <textarea 
-                  id="feedback-content"
-                  v-model="feedbackForm.content"
-                  rows="5"
-                  class="w-full bg-dark border border-primary/20 rounded-lg px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="请详细描述您的使用体验、建议或遇到的问题..."
-                  required
+                  id="feedback" 
+                  rows="4" 
+                  class="w-full bg-dark border border-primary/30 rounded-lg p-3 text-gray-300 focus:border-primary focus:ring-1 focus:ring-primary focus-visible-outline"
+                  placeholder="请在此输入您的反馈意见..."
+                  v-model="feedbackContent"
+                  aria-label="反馈内容输入框"
                 ></textarea>
               </div>
-
-              <div class="flex justify-end gap-3 pt-4">
-                <button 
-                  class="px-4 py-2 border border-primary/20 rounded-lg text-gray-300 hover:bg-primary/10 transition-tech focus-visible-outline"
-                  @click="closeFeedbackModal"
-                >
-                  取消
-                </button>
-                <button 
-                  class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg transition-tech focus-visible-outline"
-                  @click="submitFeedback"
-                  :disabled="!feedbackForm.content"
-                >
-                  提交反馈
-                </button>
-              </div>
-            </div>
+              
+              <button 
+                type="submit" 
+                class="w-full bg-primary hover:bg-secondary text-white font-medium py-2.5 rounded-lg transition-tech focus-visible-outline"
+                :disabled="isSubmitting"
+                aria-label="提交反馈"
+              >
+                {{ isSubmitting ? '提交中...' : '提交反馈' }}
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -170,58 +140,51 @@
 </template>
 
 <script>
+import accessibility from '../utils/accessibility.js';
+
 export default {
   name: 'HelpAndFeedback',
   data() {
     return {
-      showFeedbackModal: false,
-      feedbackForm: {
-        name: '',
-        email: '',
-        content: ''
-      }
+      feedbackContent: '',
+      isSubmitting: false
     }
   },
   methods: {
-    showGuide() {
-      // 显示使用指南
-      console.log('显示使用指南');
-    },
-    showKeyboardShortcuts() {
-      // 显示键盘快捷键
-      console.log('显示键盘快捷键');
-    },
-    showFeedbackForm() {
-      // 显示反馈表单
-      this.showFeedbackModal = true;
-    },
-    closeFeedbackModal() {
-      // 关闭反馈表单
-      this.showFeedbackModal = false;
-      this.resetFeedbackForm();
-    },
-    resetFeedbackForm() {
-      // 重置反馈表单
-      this.feedbackForm = {
-        name: '',
-        email: '',
-        content: ''
-      };
-    },
-    submitFeedback() {
-      // 提交反馈
-      if (!this.feedbackForm.content) {
+    async submitFeedback() {
+      if (!this.feedbackContent.trim()) {
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak('请输入反馈内容');
+        }
         return;
       }
       
-      // 在实际应用中，这里会将反馈发送到服务器
-      console.log('提交反馈:', this.feedbackForm);
+      this.isSubmitting = true;
       
-      // 关闭模态框并重置表单
-      this.closeFeedbackModal();
-      
-      // 显示提交成功的提示
-      alert('感谢您的反馈！');
+      try {
+        // 模拟提交反馈
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        console.log('反馈已提交:', this.feedbackContent);
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak('反馈已提交，感谢您的意见');
+        }
+        
+        // 清空反馈内容
+        this.feedbackContent = '';
+      } catch (error) {
+        console.error('提交反馈失败:', error);
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+          accessibility.speak('提交反馈失败，请稍后重试');
+        }
+      } finally {
+        this.isSubmitting = false;
+      }
     }
   }
 }

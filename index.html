@@ -1,53 +1,106 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN" class="scroll-smooth">
+  <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>萤火虫 - 智能语音阅读器</title>
+    <title>萤火虫 - 智能语音文档阅读器</title>
+    <meta name="description" content="专为视障人士设计的智能文档阅读器，支持多种文档格式的上传和语音朗读功能">
+    
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script type="module" src="/src/main.js"></script>
+    
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="/src/assets/styles.css">
+    
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#7272AA', // 紫色主色调
-                        secondary: '#5A5AA5', // 辅助色
-                        dark: '#0F172A', // 深色背景
-                        darker: '#020617', // 更深色背景
-                        light: '#F1F5F9', // 浅色文本
-                        accent: '#F43F5E', // 强调色/警告色
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'glow': '0 0 10px rgba(114, 114, 170, 0.5), 0 0 20px rgba(114, 114, 170, 0.2)',
-                        'glow-sm': '0 0 5px rgba(114, 114, 170, 0.5)',
-                    }
-                },
+      // Tailwind 配置
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#7272AA',
+              secondary: '#5A5AA5',
+              dark: '#0F172A',
+              darker: '#020617',
+              accent: '#F43F5E'
             }
+          }
         }
+      }
     </script>
-    <style type="text/tailwindcss">
-        @layer utilities { 
-            .content-auto { content-visibility: auto; } 
-            .text-shadow { text-shadow: 0 0 8px rgba(114, 114, 170, 0.5); } 
-            .border-glow { box-shadow: 0 0 5px rgba(114, 114, 170, 0.7); } 
-            .bg-grid { 
-                background-size: 40px 40px; 
-                background-image: linear-gradient(to right, rgba(114, 114, 170, 0.05) 1px, transparent 1px), 
-                                  linear-gradient(to bottom, rgba(114, 114, 170, 0.05) 1px, transparent 1px); 
-            } 
-            .focus-visible-outline { 
-                @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark; 
-            } 
-            .transition-tech { @apply transition-all duration-300 ease-in-out; } 
-        }
+    
+    <style>
+      /* 全局样式 */
+      body {
+        background-color: #0F172A;
+        color: #F1F5F9;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      
+      /* 滚动条样式 */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      
+      ::-webkit-scrollbar-track {
+        background: rgba(114, 114, 170, 0.1);
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb {
+        background: rgba(114, 114, 170, 0.5);
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(114, 114, 170, 0.7);
+      }
+      
+      /* 焦点环样式 */
+      .focus-visible-outline {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+      
+      .focus-visible-outline:focus-visible {
+        outline: 2px solid #7272AA;
+        outline-offset: 2px;
+      }
+      
+      /* 高对比度模式 */
+      body.high-contrast {
+        background-color: #000000;
+        color: #FFFFFF;
+        filter: contrast(1.2) saturate(1.2);
+      }
+      
+      body.high-contrast .bg-primary {
+        background-color: #FFFF00 !important;
+        color: #000000 !important;
+      }
+      
+      body.high-contrast .text-primary {
+        color: #FFFF00 !important;
+      }
+      
+      body.high-contrast a,
+      body.high-contrast button {
+        border: 1px solid #FFFFFF;
+      }
+      
+      body.high-contrast :focus-visible {
+        outline: 3px solid #FFFF00 !important;
+        outline-offset: 2px !important;
+      }
     </style>
-</head>
-<body class="bg-dark text-light font-sans antialiased bg-grid">
+  </head>
+  <body class="default-contrast">
     <div id="app"></div>
-</body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
