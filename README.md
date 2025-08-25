@@ -26,6 +26,7 @@ firefly-reader/
 ├── README.md
 ├── package.json
 ├── vite.config.js
+├── jest.config.js
 ├── .gitignore
 ├── scripts/
 │   ├── start-dev.sh            # 启动测试服务脚本
@@ -49,7 +50,11 @@ firefly-reader/
 │       ├── documentProcessor.js # 文档处理工具
 │       ├── speechSynthesizer.js # 语音合成工具
 │       └── storage.js          # 本地存储工具
-└── tests/                      # 测试目录
+├── tests/
+│   ├── setup.js                # 测试环境设置
+│   ├── unit/                   # 单元测试
+│   └── integration/            # 集成测试
+└── coverage/                   # 测试覆盖率报告
 ```
 
 ## 开发规范
@@ -113,6 +118,19 @@ npm run preview
 
 访问 `http://localhost:5173` 查看应用。
 
+### 运行测试
+
+```bash
+# 运行所有单元测试
+npm run test:unit
+
+# 运行测试并生成覆盖率报告
+npm run test:coverage
+
+# 运行所有测试
+npm test
+```
+
 ### 直接在浏览器中打开
 
 您也可以直接在浏览器中打开 `index.html` 文件来查看应用效果：
@@ -173,6 +191,14 @@ file:///Users/huliuqing/workspace/html/firefly-reader/index.html
 - **StorageManager**: 管理本地存储
 - 保存用户设置
 - 保存文档历史记录
+
+## 测试
+
+本项目包含全面的测试套件，确保代码质量和功能正确性：
+
+- **单元测试**: 针对每个独立模块和功能进行测试
+- **集成测试**: 测试多个模块之间的交互
+- **覆盖率报告**: 确保大部分代码都被测试覆盖
 
 ## 后续迭代方向
 
