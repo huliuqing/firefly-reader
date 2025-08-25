@@ -8,6 +8,7 @@ class SpeechSynthesizer {
         this.speechSynthesis = window.speechSynthesis;
         this.currentUtterance = null;
         this.isPlaying = false;
+        this.lang = 'zh-CN';
         this.voice = null;
         this.rate = 1.0;
         this.pitch = 1.0;
@@ -16,8 +17,32 @@ class SpeechSynthesizer {
         // 语音类型选项
         this.voiceTypes = {
             'default': null,
-            'male': ['Microsoft David', 'Google US English', 'Alex', 'David'],
-            'female': ['Microsoft Zira', 'Google UK English Female', 'Samantha', 'Zira']
+            'chinese': [
+                // Chrome/Windows 中文语音
+                'Microsoft Yaoyao',
+                'Microsoft Kangkang',
+                'Google 中文（中国大陆）',
+                // Chrome/macOS 中文语音
+                'Ting-Ting',
+                'Huihui',
+                'Liangliang',
+                'Yafang',
+                'Lili',
+                // 其他可能的中文语音
+                'zh-CN',
+                'Chinese'
+            ],
+            'english': [
+                // 英文语音
+                'Google US English',
+                'Google UK English',
+                'Microsoft David',
+                'Microsoft Zira',
+                'Alex',
+                'Samantha',
+                'en-US',
+                'en-GB'
+            ]
         };
 
         this.init();
@@ -28,12 +53,17 @@ class SpeechSynthesizer {
      */
     init() {
         if (this.speechSynthesis) {
-            this.loadVoices();
+            // 延迟加载语音列表，确保在Chrome中正确获取
+            setTimeout(() => {
+                this.loadVoices();
+            }, 100);
 
             // 当语音合成器的语音列表发生变化时重新加载
             this.speechSynthesis.onvoiceschanged = () => {
                 this.loadVoices();
             };
+        } else {
+            console.warn('浏览器不支持Web Speech API');
         }
     }
 
@@ -41,62 +71,85 @@ class SpeechSynthesizer {
      * 加载可用的语音列表
      */
     loadVoices() {
+        if (!this.speechSynthesis) return;
+
         const voices = this.speechSynthesis.getVoices();
         console.log('可用的语音列表:', voices);
 
         // 设置默认语音
         if (voices.length > 0) {
-            this.voice = voices[0];
+            // 优先选择中文语音
+            const chineseVoice = voices.find(voice =>
+                (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN') || voice.lang.includes('Chinese'))) ||
+                (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                    voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                    voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+            );
+
+            if (chineseVoice) {
+                this.voice = chineseVoice;
+                console.log('默认语音设置为中文语音:', this.voice.name, '语言:', this.voice.lang);
+            } else {
+                this.voice = voices[0];
+                console.log('默认语音设置为:', this.voice.name, '语言:', this.voice.lang);
+            }
+        } else {
+            console.warn('未找到可用的语音');
         }
     }
 
     /**
      * 设置语音类型
-     * @param {string} voiceType - 语音类型 ('default', 'male', 'female')
+     * @param {string} voiceType - 语音类型 ('default', 'chinese', 'english')
      */
     setVoiceType(voiceType) {
         console.log('设置语音类型:', voiceType);
 
-        if (this.voiceTypes[voiceType]) {
+        if (this.voiceTypes[voiceType] && this.speechSynthesis) {
             const voices = this.speechSynthesis.getVoices();
             console.log('可用语音列表:', voices);
-            
+
             let selectedVoice = null;
-            
+
             // 如果是数组，尝试匹配其中任何一个
             if (Array.isArray(this.voiceTypes[voiceType])) {
                 console.log('查找语音类型:', this.voiceTypes[voiceType]);
                 // 遍历所有候选语音名称
                 for (const voiceName of this.voiceTypes[voiceType]) {
-                    selectedVoice = voices.find(voice => 
-                        voice.name.includes(voiceName) || 
-                        voice.name === voiceName);
+                    selectedVoice = voices.find(voice =>
+                        (voice.name && (voice.name.includes(voiceName) || voice.name === voiceName)) ||
+                        (voice.lang && (voice.lang.includes(voiceName) || voice.lang.startsWith(voiceName.substring(0, 2))))
+                    );
                     if (selectedVoice) {
                         console.log('找到匹配语音:', voiceName, '实际语音:', selectedVoice.name);
                         break;
                     }
                 }
-                
+
                 // 如果没有找到精确匹配，尝试找一个合适的语音
                 if (!selectedVoice) {
-                    // 对于男性语音，查找包含male或具有较低音调的语音
-                    if (voiceType === 'male') {
-                        selectedVoice = voices.find(voice => 
-                            voice.name.toLowerCase().includes('male') ||
-                            voice.name.toLowerCase().includes('david') ||
-                            voice.name.toLowerCase().includes('google'));
-                    } 
-                    // 对于女性语音，查找包含female或具有较高音调的语音
-                    else if (voiceType === 'female') {
-                        selectedVoice = voices.find(voice => 
-                            voice.name.toLowerCase().includes('female') ||
-                            voice.name.toLowerCase().includes('zira') ||
-                            voice.name.toLowerCase().includes('samantha'));
+                    // 对于中文语音，查找包含中文关键词的语音
+                    if (voiceType === 'chinese') {
+                        selectedVoice = voices.find(voice =>
+                            (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
+                            (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                                voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                                voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+                        );
+                    }
+                    // 对于英文语音，查找包含英文关键词的语音
+                    else if (voiceType === 'english') {
+                        selectedVoice = voices.find(voice =>
+                            (voice.lang && (voice.lang.startsWith('en'))) ||
+                            (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
+                                voice.name.includes('David') || voice.name.includes('Zira') ||
+                                voice.name.includes('Alex') || voice.name.includes('Samantha')))
+                        );
                     }
                 }
             } else {
                 // 单个语音名称匹配
-                selectedVoice = voices.find(voice => 
+                selectedVoice = voices.find(voice =>
                     voice.name.includes(this.voiceTypes[voiceType]));
             }
 
@@ -107,19 +160,46 @@ class SpeechSynthesizer {
                 console.warn('未找到指定语音类型:', this.voiceTypes[voiceType]);
                 // 使用默认语音
                 if (voices.length > 0) {
-                    // 尝试找一个英语语音作为备选
-                    const englishVoice = voices.find(voice => 
-                        voice.lang && (voice.lang.includes('en') || voice.lang.includes('EN')));
-                    this.voice = englishVoice || voices[0];
-                    console.log('使用默认语音:', this.voice.name);
+                    // 根据语音类型选择合适的默认语音
+                    if (voiceType === 'chinese') {
+                        // 尝试找一个中文语音作为备选
+                        const chineseVoice = voices.find(voice =>
+                            (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
+                            (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                                voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                                voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+                        );
+                        this.voice = chineseVoice || voices[0];
+                    } else if (voiceType === 'english') {
+                        // 尝试找一个英文语音作为备选
+                        const englishVoice = voices.find(voice =>
+                            (voice.lang && (voice.lang.startsWith('en'))) ||
+                            (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
+                                voice.name.includes('David') || voice.name.includes('Zira') ||
+                                voice.name.includes('Alex') || voice.name.includes('Samantha')))
+                        );
+                        this.voice = englishVoice || voices[0];
+                    } else {
+                        this.voice = voices[0];
+                    }
+                    console.log('使用默认语音:', this.voice.name, '语言:', this.voice.lang);
                 }
             }
         } else {
             // 使用默认语音
-            const voices = this.speechSynthesis.getVoices();
-            if (voices.length > 0) {
-                this.voice = voices[0];
-                console.log('使用默认语音:', voices[0].name);
+            if (this.speechSynthesis) {
+                const voices = this.speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                    // 优先选择中文语音
+                    const chineseVoice = voices.find(voice =>
+                        (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
+                        (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                            voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                            voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+                    );
+                    this.voice = chineseVoice || voices[0];
+                    console.log('使用默认语音:', this.voice.name, '语言:', this.voice.lang);
+                }
             }
         }
     }
@@ -130,6 +210,7 @@ class SpeechSynthesizer {
      */
     setRate(rate) {
         this.rate = Math.min(Math.max(rate, 0.7), 1.3);
+        console.log('语速设置为:', this.rate);
     }
 
     /**
@@ -138,6 +219,7 @@ class SpeechSynthesizer {
      */
     setPitch(pitch) {
         this.pitch = Math.min(Math.max(pitch, 0), 2);
+        console.log('音调设置为:', this.pitch);
     }
 
     /**
@@ -146,6 +228,7 @@ class SpeechSynthesizer {
      */
     setVolume(volume) {
         this.volume = Math.min(Math.max(volume, 0), 1);
+        console.log('音量设置为:', this.volume);
     }
 
     /**
@@ -154,50 +237,70 @@ class SpeechSynthesizer {
      * @param {Function} onEnd - 朗读结束回调函数
      */
     speak(text, onEnd) {
+        console.log('开始朗读文本:', text);
+        console.log('浏览器支持检查:', this.isSupported());
+
         if (!this.speechSynthesis) {
             console.error('浏览器不支持Web Speech API');
             return;
         }
-        
+
+        console.log('SpeechSynthesis状态:', {
+            speaking: this.speechSynthesis.speaking,
+            pending: this.speechSynthesis.pending,
+            paused: this.speechSynthesis.paused
+        });
+
         // 停止当前正在朗读的内容
         this.stop();
-        
+
         // 处理停顿标记
         if (text && text.includes('Pause')) {
+            console.log('检测到停顿标记，使用speakWithPauses方法');
             this.speakWithPauses(text, onEnd);
             return;
         }
-        
+
         // 创建新的语音对象
+        console.log('创建 SpeechSynthesisUtterance 对象');
         this.currentUtterance = new SpeechSynthesisUtterance(text);
-        
+
         // 设置语音参数
         if (this.voice) {
             this.currentUtterance.voice = this.voice;
-            console.log('应用语音设置:', this.voice.name);
+            console.log('应用语音设置:', this.voice.name, '语言:', this.voice.lang);
+        } else {
+            console.warn('未设置语音，将使用默认语音');
         }
+
         this.currentUtterance.rate = this.rate;
         this.currentUtterance.pitch = this.pitch;
         this.currentUtterance.volume = this.volume;
-        
+
         console.log('语音参数 - 语速:', this.rate, '音调:', this.pitch, '音量:', this.volume);
-        
+
         // 设置事件处理函数
+        console.log('设置事件处理函数');
+
         this.currentUtterance.onstart = () => {
+            console.log('=== onstart 事件触发 ===');
             this.isPlaying = true;
             console.log('开始朗读:', text);
         };
-        
+
         this.currentUtterance.onend = () => {
+            console.log('=== onend 事件触发 ===');
             this.isPlaying = false;
             this.currentUtterance = null; // 清除当前语音对象
             console.log('朗读结束');
             if (onEnd && typeof onEnd === 'function') {
+                console.log('调用结束回调');
                 onEnd();
             }
         };
 
         this.currentUtterance.onerror = (event) => {
+            console.log('=== onerror 事件触发 ===');
             this.isPlaying = false;
             console.error('朗读出错:', event.error, event);
 
@@ -211,14 +314,8 @@ class SpeechSynthesizer {
             // 提供更详细的错误信息
             let errorMessage = '未知错误';
             switch (event.error) {
-                case 'cancelled':
-                    errorMessage = '语音朗读被取消';
-                    break;
-                case 'interrupted':
-                    errorMessage = '语音朗读被中断';
-                    break;
                 case 'network':
-                    errorMessage = '网络错误导致语音朗读失败';
+                    errorMessage = '网络错误，无法获取语音数据';
                     break;
                 case 'synthesis-failed':
                     errorMessage = '语音合成失败';
@@ -226,27 +323,79 @@ class SpeechSynthesizer {
                 case 'synthesis-unavailable':
                     errorMessage = '语音合成服务不可用';
                     break;
-                case 'text-too-long':
-                    errorMessage = '文本过长无法朗读';
-                    break;
                 case 'voice-unavailable':
-                    errorMessage = '指定的语音不可用';
+                    errorMessage = '指定的语音类型不可用';
+                    break;
+                case 'lang-not-supported':
+                    errorMessage = '不支持的语言';
                     break;
                 default:
-                    errorMessage = `语音朗读错误: ${event.error}`;
+                    errorMessage = event.error || '语音朗读出错';
             }
 
-            console.error('语音朗读错误详情:', errorMessage, event);
-            this.currentUtterance = null;
+            console.error('朗读出错详情:', errorMessage);
+            this.currentUtterance = null; // 确保在错误后清除当前语音对象
 
-            // 语音提示
-            if (accessibility.isSupported()) {
-                accessibility.speak(`语音朗读出错: ${errorMessage}`);
+            // 如果有错误回调，调用它
+            if (onEnd && typeof onEnd === 'function') {
+                console.log('调用结束回调（错误情况）');
+                onEnd();
             }
         };
 
+        this.currentUtterance.onpause = () => {
+            console.log('=== onpause 事件触发 ===');
+        };
+
+        this.currentUtterance.onresume = () => {
+            console.log('=== onresume 事件触发 ===');
+        };
+
+        this.currentUtterance.onmark = () => {
+            console.log('=== onmark 事件触发 ===');
+        };
+
+        this.currentUtterance.onboundary = (event) => {
+            console.log('=== onboundary 事件触发 ===', event.name, '位置:', event.charIndex);
+        };
+
         // 开始朗读
-        this.speechSynthesis.speak(this.currentUtterance);
+        console.log('准备调用 speechSynthesis.speak 开始朗读');
+        console.log('调用前状态:', {
+            speaking: this.speechSynthesis.speaking,
+            pending: this.speechSynthesis.pending,
+            paused: this.speechSynthesis.paused
+        });
+
+        // 添加一个小延迟确保在Chrome中正确播放
+        setTimeout(() => {
+            try {
+                console.log('执行 speechSynthesis.speak');
+                this.speechSynthesis.speak(this.currentUtterance);
+                console.log('speechSynthesis.speak 执行完成');
+                console.log('调用后状态:', {
+                    speaking: this.speechSynthesis.speaking,
+                    pending: this.speechSynthesis.pending,
+                    paused: this.speechSynthesis.paused
+                });
+            } catch (e) {
+                console.error('调用 speechSynthesis.speak 时发生异常:', e);
+            }
+        }, 0);
+
+        // 添加一个检查器，定期检查状态
+        const statusChecker = setInterval(() => {
+            console.log('状态检查:', {
+                speaking: this.speechSynthesis.speaking,
+                pending: this.speechSynthesis.pending,
+                paused: this.speechSynthesis.paused
+            });
+        }, 1000);
+
+        // 5秒后停止检查
+        setTimeout(() => {
+            clearInterval(statusChecker);
+        }, 5000);
     }
 
     /**
@@ -255,78 +404,139 @@ class SpeechSynthesizer {
      * @param {Function} onEnd - 全部朗读结束回调函数
      */
     speakWithPauses(text, onEnd) {
-        const parts = text.split(',Pause');
-        console.log('带停顿的文本部分:', parts);
+        try {
+            console.log('开始带停顿的朗读，文本:', text);
 
-        const speakPart = (index) => {
-            if (index >= parts.length) {
-                // 全部朗读完成
-                this.isPlaying = false;
-                if (onEnd && typeof onEnd === 'function') {
-                    onEnd();
-                }
-                return;
-            }
+            const parts = text.split(',Pause');
+            console.log('带停顿的文本部分:', parts);
 
-            let part = parts[index];
-            let pauseDuration = 0;
+            const speakPart = (index) => {
+                try {
+                    console.log(`处理第${index}部分`);
 
-            // 检查停顿类型
-            if (part.endsWith('Tiny')) {
-                part = part.replace(/Tiny$/, '');
-                pauseDuration = 200; // 短暂停顿
-            } else if (part.endsWith('Short')) {
-                part = part.replace(/Short$/, '');
-                pauseDuration = 500; // 中等停顿
-            } else if (part.endsWith('Long')) {
-                part = part.replace(/Long$/, '');
-                pauseDuration = 1000; // 长停顿
-            }
+                    if (index >= parts.length) {
+                        // 全部朗读完成
+                        this.isPlaying = false;
+                        console.log('全部朗读完成');
+                        if (onEnd && typeof onEnd === 'function') {
+                            console.log('调用结束回调');
+                            onEnd();
+                        }
+                        return;
+                    }
 
-            // 去除可能的逗号
-            part = part.replace(/^,/, '').trim();
+                    let part = parts[index];
+                    let pauseDuration = 0;
 
-            if (part) {
-                // 朗读当前部分
-                const utterance = new SpeechSynthesisUtterance(part);
+                    // 检查停顿类型
+                    if (part.endsWith('Tiny')) {
+                        part = part.replace(/Tiny$/, '');
+                        pauseDuration = 200; // 短暂停顿
+                    } else if (part.endsWith('Short')) {
+                        part = part.replace(/Short$/, '');
+                        pauseDuration = 500; // 中等停顿
+                    } else if (part.endsWith('Long')) {
+                        part = part.replace(/Long$/, '');
+                        pauseDuration = 1000; // 长停顿
+                    }
 
-                // 设置语音参数
-                if (this.voice) {
-                    utterance.voice = this.voice;
-                }
-                utterance.rate = this.rate;
-                utterance.pitch = this.pitch;
-                utterance.volume = this.volume;
+                    // 去除可能的逗号
+                    part = part.replace(/^,/, '').trim();
+                    console.log(`第${index}部分文本:`, part, '停顿时间:', pauseDuration);
 
-                utterance.onend = () => {
-                    console.log(`部分${index}朗读结束:`, part);
+                    if (part) {
+                        // 朗读当前部分
+                        console.log('创建 SpeechSynthesisUtterance 对象');
+                        const utterance = new SpeechSynthesisUtterance(part);
 
-                    // 添加停顿后再朗读下一部分
-                    setTimeout(() => {
-                        speakPart(index + 1);
-                    }, pauseDuration);
-                };
+                        // 设置语音参数
+                        if (this.voice) {
+                            utterance.voice = this.voice;
+                            console.log('设置语音:', this.voice.name);
+                        }
+                        utterance.lang = this.lang;
+                        utterance.rate = this.rate;
+                        utterance.pitch = this.pitch;
+                        utterance.volume = this.volume;
 
-                utterance.onerror = (event) => {
-                    console.error(`部分${index}朗读出错:`, event.error);
+                        console.log('语音参数 - 语速:', this.rate, '音调:', this.pitch, '音量:', this.volume);
+
+                        utterance.onend = () => {
+                            try {
+                                console.log(`部分${index}朗读结束:`, part);
+
+                                // 添加停顿后再朗读下一部分
+                                setTimeout(() => {
+                                    speakPart(index + 1);
+                                }, pauseDuration);
+                            } catch (e) {
+                                console.error(`处理部分${index}结束事件时出错:`, e);
+                                // 即使出错也继续下一部分
+                                setTimeout(() => {
+                                    speakPart(index + 1);
+                                }, pauseDuration);
+                            }
+                        };
+
+                        utterance.onerror = (event) => {
+                            try {
+                                console.error(`部分${index}朗读出错:`, event.error, event);
+                                // 即使出错也继续下一部分
+                                setTimeout(() => {
+                                    speakPart(index + 1);
+                                }, pauseDuration);
+                            } catch (e) {
+                                console.error(`处理部分${index}错误事件时出错:`, e);
+                                // 即使出错也继续下一部分
+                                setTimeout(() => {
+                                    speakPart(index + 1);
+                                }, pauseDuration);
+                            }
+                        };
+
+                        console.log('调用 speechSynthesis.speak 开始朗读部分:', index);
+                        // 添加一个小延迟确保在Chrome中正确播放
+                        setTimeout(() => {
+                            try {
+                                console.log(`调用 speechSynthesis.speak 中:`, JSON.stringify(utterance), utterance);
+                                this.speechSynthesis.speak(utterance);
+                            } catch (e) {
+                                console.error(`调用 speechSynthesis.speak 时出错:`, e);
+                                // 即使出错也继续下一部分
+                                setTimeout(() => {
+                                    speakPart(index + 1);
+                                }, pauseDuration);
+                            }
+                        }, 0);
+                    } else {
+                        console.log(`第${index}部分为空，直接处理下一部分`);
+                        // 如果当前部分为空，直接处理下一部分
+                        setTimeout(() => {
+                            speakPart(index + 1);
+                        }, pauseDuration);
+                    }
+                } catch (e) {
+                    console.error(`处理部分${index}时出错:`, e);
                     // 即使出错也继续下一部分
                     setTimeout(() => {
                         speakPart(index + 1);
-                    }, pauseDuration);
-                };
+                    }, 0);
+                }
+            };
 
-                this.speechSynthesis.speak(utterance);
-            } else {
-                // 如果当前部分为空，直接处理下一部分
-                setTimeout(() => {
-                    speakPart(index + 1);
-                }, pauseDuration);
+            // 开始朗读第一部分
+            this.isPlaying = true;
+            console.log('开始朗读第一部分');
+            speakPart(0);
+        } catch (e) {
+            console.error('speakWithPauses 方法执行出错:', e);
+            this.isPlaying = false;
+
+            // 出错时调用结束回调
+            if (onEnd && typeof onEnd === 'function') {
+                onEnd();
             }
-        };
-
-        // 开始朗读第一部分
-        this.isPlaying = true;
-        speakPart(0);
+        }
     }
 
     /**
@@ -337,9 +547,6 @@ class SpeechSynthesizer {
             this.speechSynthesis.pause();
             this.isPlaying = false;
             console.log('暂停朗读');
-
-            // 如果存在当前语音对象，保持引用以便后续恢复
-            // 不要在这里设置currentUtterance为null
         }
     }
 
@@ -347,12 +554,6 @@ class SpeechSynthesizer {
      * 恢复朗读
      */
     resume() {
-        if (this.speechSynthesis && !this.isPlaying && !this.speechSynthesis.pending && !this.speechSynthesis.paused) {
-            // 没有待处理或已暂停的语音时，不能恢复
-            console.warn('没有可恢复的语音');
-            return;
-        }
-
         if (this.speechSynthesis && !this.isPlaying) {
             this.speechSynthesis.resume();
             this.isPlaying = true;
@@ -365,21 +566,9 @@ class SpeechSynthesizer {
      */
     stop() {
         if (this.speechSynthesis) {
-            // 取消所有排队的语音
             this.speechSynthesis.cancel();
-
-            // 重置状态
             this.isPlaying = false;
             this.currentUtterance = null;
-
-            // 如果有正在处理的语音，稍后清除
-            if (this.speechSynthesis.pending || this.speechSynthesis.speaking) {
-                setTimeout(() => {
-                    this.speechSynthesis.cancel();
-                    this.currentUtterance = null;
-                }, 100);
-            }
-
             console.log('停止朗读');
         }
     }
@@ -398,6 +587,17 @@ class SpeechSynthesizer {
      */
     getIsPlaying() {
         return this.isPlaying;
+    }
+
+    /**
+     * 获取所有可用的语音列表
+     * @returns {Array} 语音列表
+     */
+    getVoices() {
+        if (this.speechSynthesis) {
+            return this.speechSynthesis.getVoices();
+        }
+        return [];
     }
 }
 

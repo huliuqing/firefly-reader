@@ -12,7 +12,7 @@
 
           <div class="space-y-6">
             <div>
-              <label class="block text-sm font-medium mb-2">语音类型</label>
+              <label class="block text-sm font-medium mb-2">语言选项</label>
               <div class="grid grid-cols-3 gap-3">
                 <label 
                   v-for="voice in voiceTypes" 
@@ -245,8 +245,8 @@ export default {
     return {
       voiceTypes: [
         { label: '默认', value: 'default', icon: 'fa fa-microphone' },
-        { label: '男声', value: 'male', icon: 'fa fa-male' },
-        { label: '女声', value: 'female', icon: 'fa fa-female' }
+        { label: '中文', value: 'chinese', icon: 'fa fa-language' },
+        { label: '英文', value: 'english', icon: 'fa fa-globe' }
       ],
       performanceModes: [
         { label: '性能优先', value: 'performance' },
