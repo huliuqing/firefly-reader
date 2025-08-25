@@ -238,13 +238,6 @@ import themeManager from '../utils/theme.js';
 import accessibility from '../utils/accessibility.js';
 import userExperience from '../utils/userExperience.js';
 
-<script>
-import storage from '../utils/storage.js';
-import speechSynthesizer from '../utils/speechSynthesizer.js';
-import themeManager from '../utils/theme.js';
-import accessibility from '../utils/accessibility.js';
-import userExperience from '../utils/userExperience.js';
-
 export default {
   name: 'Settings',
   emits: ['documents-cleared'],  // 声明组件会触发的事件

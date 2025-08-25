@@ -403,7 +403,7 @@ export default {
       
       if (this.isPlaying) {
         // 暂停播放
-        speechSynthesizer.pause();
+        speechSynthesizer.stop();
         this.isPlaying = false;
         
         // 语音提示
@@ -442,6 +442,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`第${index + 1}段`);
       }
+      
+      // 确保之前的语音已经停止
+      speechSynthesizer.stop();
       
       speechSynthesizer.speak(text, async () => {
         // 当前段落播放完成

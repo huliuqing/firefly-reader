@@ -129,6 +129,7 @@ class SpeechSynthesizer {
     
     this.currentUtterance.onend = () => {
       this.isPlaying = false;
+      this.currentUtterance = null; // 清除当前语音对象
       console.log('朗读结束');
       if (onEnd && typeof onEnd === 'function') {
         onEnd();
@@ -137,15 +138,18 @@ class SpeechSynthesizer {
     
     this.currentUtterance.onerror = (event) => {
       this.isPlaying = false;
-      this.currentUtterance = null;
       console.error('朗读出错:', event.error, event);
+      
+      // 特别处理interrupted错误
+      if (event.error === 'interrupted') {
+        console.log('语音朗读被中断，这是正常现象');
+        this.currentUtterance = null;
+        return;
+      }
       
       // 提供更详细的错误信息
       let errorMessage = '未知错误';
       switch (event.error) {
-        case 'interrupted':
-          errorMessage = '语音朗读被中断';
-          break;
         case 'network':
           errorMessage = '网络错误，无法获取语音数据';
           break;
@@ -166,6 +170,7 @@ class SpeechSynthesizer {
       }
       
       console.error('朗读出错详情:', errorMessage);
+      this.currentUtterance = null; // 确保在错误后清除当前语音对象
     };
     
     // 开始朗读
@@ -180,6 +185,9 @@ class SpeechSynthesizer {
       this.speechSynthesis.pause();
       this.isPlaying = false;
       console.log('暂停朗读');
+      
+      // 如果存在当前语音对象，保持引用以便后续恢复
+      // 不要在这里设置currentUtterance为null
     }
   }
   
@@ -187,6 +195,12 @@ class SpeechSynthesizer {
    * 恢复朗读
    */
   resume() {
+    if (this.speechSynthesis && !this.isPlaying && !this.speechSynthesis.pending && !this.speechSynthesis.paused) {
+      // 没有待处理或已暂停的语音时，不能恢复
+      console.warn('没有可恢复的语音');
+      return;
+    }
+    
     if (this.speechSynthesis && !this.isPlaying) {
       this.speechSynthesis.resume();
       this.isPlaying = true;
@@ -199,9 +213,21 @@ class SpeechSynthesizer {
    */
   stop() {
     if (this.speechSynthesis) {
+      // 取消所有排队的语音
       this.speechSynthesis.cancel();
+      
+      // 重置状态
       this.isPlaying = false;
       this.currentUtterance = null;
+      
+      // 如果有正在处理的语音，稍后清除
+      if (this.speechSynthesis.pending || this.speechSynthesis.speaking) {
+        setTimeout(() => {
+          this.speechSynthesis.cancel();
+          this.currentUtterance = null;
+        }, 100);
+      }
+      
       console.log('停止朗读');
     }
   }
