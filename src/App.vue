@@ -231,7 +231,7 @@ export default {
     });
     
     // 初始化主题
-    themeManager.init();
+    themeManager.loadSettings();
     
     console.log('萤火虫应用已加载');
     
