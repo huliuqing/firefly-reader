@@ -14,26 +14,37 @@ class SpeechSynthesizer {
         this.pitch = 1.0;
         this.volume = 1.0;
 
-        // 语音类型选项
-        this.voiceTypes = {
-            'default': null,
-            'chinese': [
-                // Chrome/Windows 中文语音
+        // 语言选项
+        this.languages = {
+            'mandarin': [  // 普通话
+                // Chrome/Windows 中文普通话语音
                 'Microsoft Yaoyao',
-                'Microsoft Kangkang',
                 'Google 中文（中国大陆）',
-                // Chrome/macOS 中文语音
+                // Chrome/macOS 中文普通话语音
                 'Ting-Ting',
                 'Huihui',
                 'Liangliang',
-                'Yafang',
-                'Lili',
-                // 其他可能的中文语音
+                // 其他可能的中文普通话语音
                 'zh-CN',
                 'Chinese'
             ],
-            'english': [
-                // 英文语音
+            'cantonese': [  // 粤语
+                // Chrome/macOS 粤语语音
+                'Sin-ji',
+                // Windows 粤语语音
+                'Microsoft Tracy',
+                // 其他可能的粤语语音
+                'zh-HK',
+                'Cantonese'
+            ],
+            'japanese': [  // 日语
+                'Google 日语',
+                'Kyoko',
+                'O-Ren',
+                'ja-JP',
+                'Japanese'
+            ],
+            'english': [  // 英语
                 'Google US English',
                 'Google UK English',
                 'Microsoft David',
@@ -42,6 +53,15 @@ class SpeechSynthesizer {
                 'Samantha',
                 'en-US',
                 'en-GB'
+            ],
+            'wu': [  // 吴语（上海话等）
+                'wu-CN',
+                'Wu Chinese'
+            ],
+            'minnan': [  // 闽南语
+                'zh-TW',
+                'Taiwanese',
+                'Minnan'
             ]
         };
 
@@ -78,17 +98,17 @@ class SpeechSynthesizer {
 
         // 设置默认语音
         if (voices.length > 0) {
-            // 优先选择中文语音
-            const chineseVoice = voices.find(voice =>
-                (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN') || voice.lang.includes('Chinese'))) ||
+            // 优先选择中文普通话语音
+            const mandarinVoice = voices.find(voice =>
+                (voice.lang && (voice.lang.startsWith('zh-CN') || voice.lang.includes('CN'))) ||
                 (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
                     voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
                     voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
             );
 
-            if (chineseVoice) {
-                this.voice = chineseVoice;
-                console.log('默认语音设置为中文语音:', this.voice.name, '语言:', this.voice.lang);
+            if (mandarinVoice) {
+                this.voice = mandarinVoice;
+                console.log('默认语音设置为中文普通话语音:', this.voice.name, '语言:', this.voice.lang);
             } else {
                 this.voice = voices[0];
                 console.log('默认语音设置为:', this.voice.name, '语言:', this.voice.lang);
@@ -99,23 +119,23 @@ class SpeechSynthesizer {
     }
 
     /**
-     * 设置语音类型
-     * @param {string} voiceType - 语音类型 ('default', 'chinese', 'english')
+     * 设置语言类型
+     * @param {string} languageType - 语言类型
      */
-    setVoiceType(voiceType) {
-        console.log('设置语音类型:', voiceType);
+    setLanguage(languageType) {
+        console.log('设置语言类型:', languageType);
 
-        if (this.voiceTypes[voiceType] && this.speechSynthesis) {
+        if (this.languages[languageType] && this.speechSynthesis) {
             const voices = this.speechSynthesis.getVoices();
             console.log('可用语音列表:', voices);
 
             let selectedVoice = null;
 
             // 如果是数组，尝试匹配其中任何一个
-            if (Array.isArray(this.voiceTypes[voiceType])) {
-                console.log('查找语音类型:', this.voiceTypes[voiceType]);
+            if (Array.isArray(this.languages[languageType])) {
+                console.log('查找语言类型:', this.languages[languageType]);
                 // 遍历所有候选语音名称
-                for (const voiceName of this.voiceTypes[voiceType]) {
+                for (const voiceName of this.languages[languageType]) {
                     selectedVoice = voices.find(voice =>
                         (voice.name && (voice.name.includes(voiceName) || voice.name === voiceName)) ||
                         (voice.lang && (voice.lang.includes(voiceName) || voice.lang.startsWith(voiceName.substring(0, 2))))
@@ -128,59 +148,125 @@ class SpeechSynthesizer {
 
                 // 如果没有找到精确匹配，尝试找一个合适的语音
                 if (!selectedVoice) {
-                    // 对于中文语音，查找包含中文关键词的语音
-                    if (voiceType === 'chinese') {
-                        selectedVoice = voices.find(voice =>
-                            (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
-                            (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
-                                voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
-                                voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
-                        );
-                    }
-                    // 对于英文语音，查找包含英文关键词的语音
-                    else if (voiceType === 'english') {
-                        selectedVoice = voices.find(voice =>
-                            (voice.lang && (voice.lang.startsWith('en'))) ||
-                            (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
-                                voice.name.includes('David') || voice.name.includes('Zira') ||
-                                voice.name.includes('Alex') || voice.name.includes('Samantha')))
-                        );
+                    // 根据语言类型查找合适的语音
+                    switch (languageType) {
+                        case 'mandarin':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('zh-CN') || voice.lang.includes('CN'))) ||
+                                (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                                    voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                                    voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+                            );
+                            break;
+                        case 'cantonese':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('zh-HK') || voice.lang.includes('HK'))) ||
+                                (voice.name && (voice.name.includes('粤语') || voice.name.includes('Cantonese') ||
+                                    voice.name.includes('Sin-ji') || voice.name.includes('Tracy')))
+                            );
+                            break;
+                        case 'japanese':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('ja'))) ||
+                                (voice.name && (voice.name.includes('日语') || voice.name.includes('Japanese') ||
+                                    voice.name.includes('Kyoko') || voice.name.includes('O-Ren')))
+                            );
+                            break;
+                        case 'english':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('en'))) ||
+                                (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
+                                    voice.name.includes('David') || voice.name.includes('Zira') ||
+                                    voice.name.includes('Alex') || voice.name.includes('Samantha')))
+                            );
+                            break;
+                        case 'wu':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.includes('wu'))) ||
+                                (voice.name && (voice.name.includes('吴语') || voice.name.includes('Wu')))
+                            );
+                            break;
+                        case 'minnan':
+                            selectedVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.includes('zh-TW') || voice.lang.includes('TW'))) ||
+                                (voice.name && (voice.name.includes('闽南') || voice.name.includes('Taiwanese') ||
+                                    voice.name.includes('Minnan')))
+                            );
+                            break;
                     }
                 }
             } else {
                 // 单个语音名称匹配
                 selectedVoice = voices.find(voice =>
-                    voice.name.includes(this.voiceTypes[voiceType]));
+                    voice.name.includes(this.languages[languageType]));
             }
 
             if (selectedVoice) {
                 this.voice = selectedVoice;
                 console.log('已设置语音:', selectedVoice.name, '语言:', selectedVoice.lang);
             } else {
-                console.warn('未找到指定语音类型:', this.voiceTypes[voiceType]);
+                console.warn('未找到指定语言类型:', this.languages[languageType]);
                 // 使用默认语音
                 if (voices.length > 0) {
-                    // 根据语音类型选择合适的默认语音
-                    if (voiceType === 'chinese') {
-                        // 尝试找一个中文语音作为备选
-                        const chineseVoice = voices.find(voice =>
-                            (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
-                            (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
-                                voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
-                                voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
-                        );
-                        this.voice = chineseVoice || voices[0];
-                    } else if (voiceType === 'english') {
-                        // 尝试找一个英文语音作为备选
-                        const englishVoice = voices.find(voice =>
-                            (voice.lang && (voice.lang.startsWith('en'))) ||
-                            (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
-                                voice.name.includes('David') || voice.name.includes('Zira') ||
-                                voice.name.includes('Alex') || voice.name.includes('Samantha')))
-                        );
-                        this.voice = englishVoice || voices[0];
-                    } else {
-                        this.voice = voices[0];
+                    // 根据语言类型选择合适的默认语音
+                    switch (languageType) {
+                        case 'mandarin':
+                            // 尝试找一个中文普通话语音作为备选
+                            const mandarinVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('zh-CN') || voice.lang.includes('CN'))) ||
+                                (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
+                                    voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
+                                    voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
+                            );
+                            this.voice = mandarinVoice || voices[0];
+                            break;
+                        case 'cantonese':
+                            // 尝试找一个粤语语音作为备选
+                            const cantoneseVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('zh-HK') || voice.lang.includes('HK'))) ||
+                                (voice.name && (voice.name.includes('粤语') || voice.name.includes('Cantonese') ||
+                                    voice.name.includes('Sin-ji') || voice.name.includes('Tracy')))
+                            );
+                            this.voice = cantoneseVoice || voices[0];
+                            break;
+                        case 'japanese':
+                            // 尝试找一个日语语音作为备选
+                            const japaneseVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('ja'))) ||
+                                (voice.name && (voice.name.includes('日语') || voice.name.includes('Japanese') ||
+                                    voice.name.includes('Kyoko') || voice.name.includes('O-Ren')))
+                            );
+                            this.voice = japaneseVoice || voices[0];
+                            break;
+                        case 'english':
+                            // 尝试找一个英文语音作为备选
+                            const englishVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.startsWith('en'))) ||
+                                (voice.name && (voice.name.includes('English') || voice.name.includes('Google US') ||
+                                    voice.name.includes('David') || voice.name.includes('Zira') ||
+                                    voice.name.includes('Alex') || voice.name.includes('Samantha')))
+                            );
+                            this.voice = englishVoice || voices[0];
+                            break;
+                        case 'wu':
+                            // 尝试找一个吴语语音作为备选
+                            const wuVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.includes('wu'))) ||
+                                (voice.name && (voice.name.includes('吴语') || voice.name.includes('Wu')))
+                            );
+                            this.voice = wuVoice || voices[0];
+                            break;
+                        case 'minnan':
+                            // 尝试找一个闽南语语音作为备选
+                            const minnanVoice = voices.find(voice =>
+                                (voice.lang && (voice.lang.includes('zh-TW') || voice.lang.includes('TW'))) ||
+                                (voice.name && (voice.name.includes('闽南') || voice.name.includes('Taiwanese') ||
+                                    voice.name.includes('Minnan')))
+                            );
+                            this.voice = minnanVoice || voices[0];
+                            break;
+                        default:
+                            this.voice = voices[0];
                     }
                     console.log('使用默认语音:', this.voice.name, '语言:', this.voice.lang);
                 }
@@ -190,14 +276,14 @@ class SpeechSynthesizer {
             if (this.speechSynthesis) {
                 const voices = this.speechSynthesis.getVoices();
                 if (voices.length > 0) {
-                    // 优先选择中文语音
-                    const chineseVoice = voices.find(voice =>
-                        (voice.lang && (voice.lang.startsWith('zh') || voice.lang.includes('CN'))) ||
+                    // 优先选择中文普通话语音
+                    const mandarinVoice = voices.find(voice =>
+                        (voice.lang && (voice.lang.startsWith('zh-CN') || voice.lang.includes('CN'))) ||
                         (voice.name && (voice.name.includes('中文') || voice.name.includes('Chinese') ||
                             voice.name.includes('Ting-Ting') || voice.name.includes('Yaoyao') ||
                             voice.name.includes('Huihui') || voice.name.includes('Kangkang')))
                     );
-                    this.voice = chineseVoice || voices[0];
+                    this.voice = mandarinVoice || voices[0];
                     console.log('使用默认语音:', this.voice.name, '语言:', this.voice.lang);
                 }
             }
@@ -498,7 +584,7 @@ class SpeechSynthesizer {
                         // 添加一个小延迟确保在Chrome中正确播放
                         setTimeout(() => {
                             try {
-                                console.log(`调用 speechSynthesis.speak 中:`, JSON.stringify(utterance), utterance);
+                                console.log(`调用 speechSynthesis.speak 中:`, JSON.stringify(utterance), this.speechSynthesis, utterance);
                                 this.speechSynthesis.speak(utterance);
                             } catch (e) {
                                 console.error(`调用 speechSynthesis.speak 时出错:`, e);

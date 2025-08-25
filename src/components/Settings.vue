@@ -12,25 +12,25 @@
 
           <div class="space-y-6">
             <div>
-              <label class="block text-sm font-medium mb-2">语言选项</label>
+              <label class="block text-sm font-medium mb-2">语种设置</label>
               <div class="grid grid-cols-3 gap-3">
                 <label 
-                  v-for="voice in voiceTypes" 
-                  :key="voice.value"
+                  v-for="language in languages" 
+                  :key="language.value"
                   class="relative cursor-pointer"
                 >
                   <input 
                     type="radio" 
-                    name="voice-type" 
-                    :value="voice.value" 
+                    name="language-type" 
+                    :value="language.value" 
                     class="sr-only peer"
-                    v-model="selectedVoice"
+                    v-model="selectedLanguage"
                   >
                   <div 
                     class="p-4 border border-primary/20 rounded-lg text-center hover:border-primary/40 transition-tech peer-checked:border-primary peer-checked:bg-primary/10"
                   >
-                    <i :class="voice.icon" class="text-primary mb-1" aria-hidden="true"></i>
-                    <p class="text-sm">{{ voice.label }}</p>
+                    <i :class="language.icon" class="text-primary mb-1" aria-hidden="true"></i>
+                    <p class="text-sm">{{ language.label }}</p>
                   </div>
                 </label>
               </div>
@@ -243,17 +243,20 @@ export default {
   emits: ['documents-cleared'],  // 声明组件会触发的事件
   data() {
     return {
-      voiceTypes: [
-        { label: '默认', value: 'default', icon: 'fa fa-microphone' },
-        { label: '中文', value: 'chinese', icon: 'fa fa-language' },
-        { label: '英文', value: 'english', icon: 'fa fa-globe' }
+      languages: [
+        { label: '普通话', value: 'mandarin', icon: 'fa fa-language' },
+        { label: '粤语', value: 'cantonese', icon: 'fa fa-language' },
+        { label: '日语', value: 'japanese', icon: 'fa fa-language' },
+        { label: '英语', value: 'english', icon: 'fa fa-globe' },
+        { label: '吴语', value: 'wu', icon: 'fa fa-language' },
+        { label: '闽南语', value: 'minnan', icon: 'fa fa-language' }
       ],
       performanceModes: [
         { label: '性能优先', value: 'performance' },
         { label: '平衡模式', value: 'balanced' },
         { label: '质量优先', value: 'quality' }
       ],
-      selectedVoice: 'default',
+      selectedLanguage: 'mandarin',
       defaultSpeed: 1.0,
       speechOptimizationLevel: 1,
       autoPlayNext: true,
@@ -304,7 +307,7 @@ export default {
     saveSettings() {
       // 保存设置
       const settings = {
-        selectedVoice: this.selectedVoice,
+        selectedLanguage: this.selectedLanguage,
         defaultSpeed: this.defaultSpeed,
         speechOptimizationLevel: this.speechOptimizationLevel,
         autoPlayNext: this.autoPlayNext,
@@ -334,8 +337,9 @@ export default {
       this.$emit('settings-saved', settings);
     },
     applySettings(settings) {
+      // 应用语种设置
+      speechSynthesizer.setLanguage(settings.selectedLanguage);
       // 应用语音设置
-      speechSynthesizer.setVoiceType(settings.selectedVoice);
       speechSynthesizer.setRate(settings.defaultSpeed);
       
       // 应用界面设置
@@ -350,6 +354,7 @@ export default {
       // 从本地存储加载设置
       const settings = storage.getSettings();
       if (settings) {
+        this.selectedLanguage = settings.selectedLanguage || 'mandarin';
         this.selectedVoice = settings.selectedVoice || 'default';
         this.defaultSpeed = settings.defaultSpeed || 1.0;
         this.speechOptimizationLevel = settings.speechOptimizationLevel !== undefined ? settings.speechOptimizationLevel : 1;

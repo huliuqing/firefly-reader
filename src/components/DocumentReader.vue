@@ -996,10 +996,10 @@ export default {
           this.playSpeed = newSettings.defaultSpeed;
           speechSynthesizer.setRate(newSettings.defaultSpeed);
         }
-        
-        // 更新语音类型
-        if (newSettings.selectedVoice !== undefined) {
-          speechSynthesizer.setVoiceType(newSettings.selectedVoice);
+
+        // 更新语种设置
+        if (newSettings.selectedLanguage !== undefined) {
+          speechSynthesizer.setLanguage(newSettings.selectedLanguage);
         }
       },
       deep: true

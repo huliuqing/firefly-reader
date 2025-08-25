@@ -14,7 +14,9 @@ describe('SpeechSynthesizer', () => {
       resume: jest.fn(),
       getVoices: jest.fn().mockReturnValue([
         { name: 'Microsoft David Desktop - English (United States)', lang: 'en-US' },
-        { name: 'Microsoft Zira Desktop - English (United States)', lang: 'en-US' }
+        { name: 'Microsoft Zira Desktop - English (United States)', lang: 'en-US' },
+        { name: 'Microsoft Yaoyao Desktop - Chinese (Simplified)', lang: 'zh-CN' },
+        { name: 'Google 日语', lang: 'ja-JP' }
       ]),
       onvoiceschanged: null
     };
@@ -43,10 +45,10 @@ describe('SpeechSynthesizer', () => {
     expect(speechSynthesizer).toBeDefined();
   });
 
-  test('should set voice type correctly', () => {
-    speechSynthesizer.setVoiceType('male');
+  test('should set language correctly', () => {
+    speechSynthesizer.setLanguage('english');
     // 由于是模拟环境，我们主要测试方法是否被调用
-    expect(typeof speechSynthesizer.setVoiceType).toBe('function');
+    expect(typeof speechSynthesizer.setLanguage).toBe('function');
   });
 
   test('should set rate correctly', () => {
