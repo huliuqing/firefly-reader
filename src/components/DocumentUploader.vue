@@ -123,6 +123,24 @@ export default {
     }
   },
   methods: {
+    /**
+     * 向用户发送通知（视觉 + 语音）
+     * @param {string} message - 提示信息
+     * @param {'info'|'success'|'error'} [type='info'] - 提示类型
+     * @private
+     */
+    _notifyUser(message, type = 'info') {
+      // 语音提示
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.speak(message);
+      }
+
+      // 显示提示
+      if (userExperience && userExperience.showToast) {
+        userExperience.showToast(message, type);
+      }
+    },
+
     triggerFileSelect() {
       this.$refs.fileInput.click();
       
@@ -148,7 +166,7 @@ export default {
       }
       
       // 显示提示
-      userExperience.showToast(`已拖拽${files.length}个文件，正在处理中`, 'info');
+      this._notifyUser(`已拖拽${files.length}个文件，正在处理中`, 'info');
     },
     processFiles(files) {
       // 处理选择的文件
@@ -175,7 +193,7 @@ export default {
         }
         
         // 显示提示
-        userExperience.showToast(`正在处理文件 ${fileInfo.name}`, 'info');
+        this._notifyUser(`正在处理文件 ${fileInfo.name}`, 'info');
         
         // 模拟处理过程
         const interval = setInterval(() => {
@@ -211,7 +229,7 @@ export default {
           }
           
           // 显示提示
-          userExperience.showToast(`文件 ${fileInfo.name} 处理完成`, 'success');
+          this._notifyUser(`文件 ${fileInfo.name} 处理完成`, 'success');
         } else {
           fileInfo.status = 'error';
           fileInfo.progress = 0;
@@ -223,7 +241,7 @@ export default {
           }
           
           // 显示提示
-          userExperience.showToast(`文件 ${fileInfo.name} 处理失败: ${result.error}`, 'error');
+          this._notifyUser(`文件 ${fileInfo.name} 处理失败: ${result.error}`, 'error');
         }
         
         // 强制更新视图
@@ -240,7 +258,7 @@ export default {
         }
         
         // 显示提示
-        userExperience.showToast(`文件 ${fileInfo.name} 处理失败: ${error.message}`, 'error');
+        this._notifyUser(`文件 ${fileInfo.name} 处理失败: ${error.message}`, 'error');
       }
     },
     formatFileSize(bytes) {
@@ -294,31 +312,29 @@ export default {
       }
     },
     readDocument(file) {
+      if (!file || !file.name) {
+        console.error('无效的文件对象');
+        return;
+      }
+
       // 触发阅读文档事件
       this.$emit('read-document', file);
-      
-      // 语音提示
-      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
-        accessibility.speak(`准备阅读文档 ${file.name}`);
-      }
-      
-      // 显示提示
-      userExperience.showToast(`准备阅读文档 ${file.name}`, 'info');
+
+      this._notifyUser(`准备阅读文档 ${file.name}`);
     },
     retryUpload(file) {
+      if (!file || !file.name) {
+        console.error('无效的文件对象');
+        return;
+      }
+
       // 重新上传文件
       file.status = 'processing';
       file.progress = 0;
       this.processFile(file);
-      
-      // 语音提示
-      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
-        accessibility.speak(`重新上传文件 ${file.name}`);
-      }
-      
-      // 显示提示
-      userExperience.showToast(`重新上传文件 ${file.name}`, 'info');
-    }
+
+      this._notifyUser(`重新上传文件 ${file.name}`);
+    },
   },
   mounted() {
     // 添加键盘事件监听

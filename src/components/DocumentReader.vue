@@ -9,6 +9,14 @@
         <div class="flex flex-wrap gap-2">
           <button 
             class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
+            aria-label="返回上传界面"
+            @click="goBack"
+          >
+            <i class="fa fa-arrow-left mr-2" aria-hidden="true"></i>
+            <span>返回</span>
+          </button>
+          <button 
+            class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
             aria-label="保存文档"
             @click="saveDocument"
           >
@@ -397,13 +405,18 @@ export default {
     }
   },
   methods: {
+    // 返回到上传界面
+    goBack() {
+      this.$emit('back');
+    },
+    // 播放/暂停切换
     async togglePlay() {
       if (!this.currentDocument) return;
       
       if (this.isPlaying) {
         // 暂停播放
-        speechSynthesizer.stop();
         this.isPlaying = false;
+        speechSynthesizer.cancel();
         
         // 语音提示
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {

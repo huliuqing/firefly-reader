@@ -11,16 +11,16 @@
         </div>
 
         <nav class="hidden md:flex items-center space-x-6">
-          <a href="#upload" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档上传" @click="smoothScrollTo('upload')">
+          <a href="#upload" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" :class="{'text-primary': activeComponent === 'upload'}" aria-label="文档上传" @click="showComponent('upload')">
             <i class="fa fa-upload mr-1" aria-hidden="true"></i>上传
           </a>
-          <a href="#reader" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档阅读" @click="smoothScrollTo('reader')">
+          <a href="#reader" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" :class="{'text-primary': activeComponent === 'reader'}" aria-label="文档阅读" @click="showComponent('reader')">
             <i class="fa fa-book mr-1" aria-hidden="true"></i>阅读
           </a>
-          <a href="#settings" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="设置" @click="smoothScrollTo('settings')">
+          <a href="#settings" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" :class="{'text-primary': activeComponent === 'settings'}" aria-label="设置" @click="showComponent('settings')">
             <i class="fa fa-cog mr-1" aria-hidden="true"></i>设置
           </a>
-          <a href="#help" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="帮助与反馈" @click="smoothScrollTo('help')">
+          <a href="#help" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" :class="{'text-primary': activeComponent === 'help'}" aria-label="帮助与反馈" @click="showComponent('help')">
             <i class="fa fa-question-circle mr-1" aria-hidden="true"></i>帮助
           </a>
         </nav>
@@ -62,7 +62,7 @@
 
     <main class="container mx-auto px-4 py-8">
       <!-- 英雄区域 -->
-      <section class="mb-12 text-center">
+      <section class="mb-12 text-center" v-if="activeComponent === 'upload'">
         <div class="max-w-3xl mx-auto">
           <h2 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">智能语音，触手可及</h2>
           <p class="text-gray-300 text-lg mb-8">专为视障人士打造的智能文档阅读系统，让信息获取无障碍</p>
@@ -72,17 +72,45 @@
         </div>
       </section>
 
-      <!-- 文档上传模块 -->
-      <DocumentUploader @read-document="readDocument" ref="uploader" :clear-trigger="clearDocumentsTrigger" />
+      <!-- 组件切换过渡效果 -->
+      <transition name="slide" mode="out-in">
+        <!-- 文档上传模块 -->
+        <DocumentUploader 
+          v-if="activeComponent === 'upload'"
+          key="upload"
+          @read-document="readDocument" 
+          ref="uploader" 
+          :clear-trigger="clearDocumentsTrigger" 
+        />
 
-      <!-- 文档阅读模块 -->
-      <DocumentReader :document="currentDocument" :settings="settings" ref="reader" />
+        <!-- 文档阅读模块 -->
+        <DocumentReader 
+          v-else-if="activeComponent === 'reader'"
+          key="reader"
+          :document="currentDocument" 
+          :settings="settings" 
+          ref="reader" 
+          @back="showComponent('upload')"
+        />
 
-      <!-- 设置模块 -->
-      <Settings @settings-saved="onSettingsSaved" @documents-cleared="onDocumentsCleared" ref="settings" />
+        <!-- 设置模块 -->
+        <Settings 
+          v-else-if="activeComponent === 'settings'"
+          key="settings"
+          @settings-saved="onSettingsSaved" 
+          @documents-cleared="onDocumentsCleared" 
+          ref="settings" 
+          @back="showComponent('upload')"
+        />
 
-      <!-- 帮助与反馈模块 -->
-      <HelpAndFeedback ref="help" />
+        <!-- 帮助与反馈模块 -->
+        <HelpAndFeedback 
+          v-else-if="activeComponent === 'help'"
+          key="help"
+          ref="help" 
+          @back="showComponent('upload')"
+        />
+      </transition>
     </main>
 
     <footer class="border-t border-primary/20 py-6 mt-12">
@@ -118,6 +146,7 @@ export default {
       voiceGuideEnabled: true,
       nightMode: false,
       clearDocumentsTrigger: false,
+      activeComponent: 'upload', // 默认显示上传组件
       settings: storage.getSettings() || {
         selectedVoice: 'default',
         defaultSpeed: 1.0,
@@ -131,6 +160,30 @@ export default {
     }
   },
   methods: {
+    // 切换显示的组件
+    showComponent(componentName) {
+      this.activeComponent = componentName;
+      
+      // 语音提示
+      if (accessibility.isSupported() && this.voiceGuideEnabled) {
+        let message = '';
+        switch(componentName) {
+          case 'upload':
+            message = '已切换到文档上传界面';
+            break;
+          case 'reader':
+            message = '已切换到文档阅读界面';
+            break;
+          case 'settings':
+            message = '已切换到设置界面';
+            break;
+          case 'help':
+            message = '已切换到帮助与反馈界面';
+            break;
+        }
+        accessibility.speak(message);
+      }
+    },
     toggleContrastMode() {
       this.highContrastMode = !this.highContrastMode;
       themeManager.toggleHighContrastMode(this.highContrastMode);
@@ -170,20 +223,13 @@ export default {
     readDocument(file) {
       // 处理阅读文档事件
       this.currentDocument = file;
+      this.showComponent('reader');
       console.log('准备阅读文档:', file.name);
       
       // 语音提示
       if (accessibility.isSupported()) {
         accessibility.speak(`准备阅读文档: ${file.name}`);
       }
-      
-      // 平滑滚动到阅读器
-      this.$nextTick(() => {
-        const readerElement = document.getElementById('reader');
-        if (readerElement) {
-          readerElement.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
     },
     onSettingsSaved(settings) {
       // 处理设置保存事件
@@ -226,8 +272,33 @@ export default {
   mounted() {
     // 添加全局键盘事件监听
     document.addEventListener('keydown', (e) => {
+      // Esc 返回主界面
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.showComponent('upload');
+      }
+      // Ctrl+1 切换到文档上传组件
+      else if (e.ctrlKey && e.key === '1') {
+        e.preventDefault();
+        this.showComponent('upload');
+      }
+      // Ctrl+2 切换到文档阅读组件
+      else if (e.ctrlKey && e.key === '2') {
+        e.preventDefault();
+        this.showComponent('reader');
+      }
+      // Ctrl+3 切换到设置组件
+      else if (e.ctrlKey && e.key === '3') {
+        e.preventDefault();
+        this.showComponent('settings');
+      }
+      // Ctrl+4 切换到帮助组件
+      else if (e.ctrlKey && e.key === '4') {
+        e.preventDefault();
+        this.showComponent('help');
+      }
       // Ctrl+H 切换高对比度模式
-      if (e.ctrlKey && e.key === 'h') {
+      else if (e.ctrlKey && e.key === 'h') {
         e.preventDefault();
         this.toggleContrastMode();
       }
@@ -348,5 +419,21 @@ body.night-mode {
 
 .toast-error {
   background-color: #EF4444;
+}
+
+/* 组件切换过渡动画 */
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.slide-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.slide-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
 }
 </style>

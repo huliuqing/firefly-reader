@@ -1,9 +1,38 @@
 <template>
   <section id="settings" class="mb-16">
     <div class="bg-darker/60 backdrop-blur-sm rounded-lg border border-primary/20 p-6 md:p-8 transition-tech hover:border-primary/40">
-      <h3 class="text-xl font-bold mb-6 flex items-center">
-        <i class="fa fa-cog text-primary mr-3" aria-hidden="true"></i> 设置
-      </h3>
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+        <h3 class="text-xl font-bold mb-4 md:mb-0 flex items-center">
+          <i class="fa fa-cog text-primary mr-3" aria-hidden="true"></i> 设置
+        </h3>
+
+        <div class="flex flex-wrap gap-2">
+          <button 
+            class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
+            aria-label="返回上传界面"
+            @click="goBack"
+          >
+            <i class="fa fa-arrow-left mr-2" aria-hidden="true"></i>
+            <span>返回</span>
+          </button>
+          <button 
+            class="flex items-center px-3 py-1.5 bg-primary hover:bg-secondary text-white rounded-lg border border-primary/20 transition-tech focus-visible-outline"
+            aria-label="保存设置"
+            @click="saveSettings"
+          >
+            <i class="fa fa-save mr-2" aria-hidden="true"></i>
+            <span>保存</span>
+          </button>
+          <button 
+            class="flex items-center px-3 py-1.5 bg-accent hover:bg-accent/80 text-white rounded-lg border border-primary/20 transition-tech focus-visible-outline"
+            aria-label="清除文档记录"
+            @click="clearDocuments"
+          >
+            <i class="fa fa-trash mr-2" aria-hidden="true"></i>
+            <span>清除记录</span>
+          </button>
+        </div>
+      </div>
 
       <div class="grid md:grid-cols-2 gap-8">
         <!-- 语音设置 -->
@@ -267,6 +296,10 @@ export default {
     }
   },
   methods: {
+    // 返回到上传界面
+    goBack() {
+      this.$emit('back');
+    },
     clearRecentDocuments() {
       // 清除最近文档记录
       storage.clearDocuments();
