@@ -16,8 +16,8 @@ class SpeechSynthesizer {
         // 语音类型选项
         this.voiceTypes = {
             'default': null,
-            'male': 'Microsoft David Desktop - English (United States)',
-            'female': 'Microsoft Zira Desktop - English (United States)'
+            'male': ['Microsoft David', 'Google US English', 'Alex', 'David'],
+            'female': ['Microsoft Zira', 'Google UK English Female', 'Samantha', 'Zira']
         };
 
         this.init();
@@ -60,19 +60,58 @@ class SpeechSynthesizer {
         if (this.voiceTypes[voiceType]) {
             const voices = this.speechSynthesis.getVoices();
             console.log('可用语音列表:', voices);
-
-            const selectedVoice = voices.find(voice =>
-                voice.name.includes(this.voiceTypes[voiceType]));
+            
+            let selectedVoice = null;
+            
+            // 如果是数组，尝试匹配其中任何一个
+            if (Array.isArray(this.voiceTypes[voiceType])) {
+                console.log('查找语音类型:', this.voiceTypes[voiceType]);
+                // 遍历所有候选语音名称
+                for (const voiceName of this.voiceTypes[voiceType]) {
+                    selectedVoice = voices.find(voice => 
+                        voice.name.includes(voiceName) || 
+                        voice.name === voiceName);
+                    if (selectedVoice) {
+                        console.log('找到匹配语音:', voiceName, '实际语音:', selectedVoice.name);
+                        break;
+                    }
+                }
+                
+                // 如果没有找到精确匹配，尝试找一个合适的语音
+                if (!selectedVoice) {
+                    // 对于男性语音，查找包含male或具有较低音调的语音
+                    if (voiceType === 'male') {
+                        selectedVoice = voices.find(voice => 
+                            voice.name.toLowerCase().includes('male') ||
+                            voice.name.toLowerCase().includes('david') ||
+                            voice.name.toLowerCase().includes('google'));
+                    } 
+                    // 对于女性语音，查找包含female或具有较高音调的语音
+                    else if (voiceType === 'female') {
+                        selectedVoice = voices.find(voice => 
+                            voice.name.toLowerCase().includes('female') ||
+                            voice.name.toLowerCase().includes('zira') ||
+                            voice.name.toLowerCase().includes('samantha'));
+                    }
+                }
+            } else {
+                // 单个语音名称匹配
+                selectedVoice = voices.find(voice => 
+                    voice.name.includes(this.voiceTypes[voiceType]));
+            }
 
             if (selectedVoice) {
                 this.voice = selectedVoice;
-                console.log('已设置语音:', selectedVoice.name);
+                console.log('已设置语音:', selectedVoice.name, '语言:', selectedVoice.lang);
             } else {
                 console.warn('未找到指定语音类型:', this.voiceTypes[voiceType]);
                 // 使用默认语音
                 if (voices.length > 0) {
-                    this.voice = voices[0];
-                    console.log('使用默认语音:', voices[0].name);
+                    // 尝试找一个英语语音作为备选
+                    const englishVoice = voices.find(voice => 
+                        voice.lang && (voice.lang.includes('en') || voice.lang.includes('EN')));
+                    this.voice = englishVoice || voices[0];
+                    console.log('使用默认语音:', this.voice.name);
                 }
             }
         } else {
@@ -119,33 +158,36 @@ class SpeechSynthesizer {
             console.error('浏览器不支持Web Speech API');
             return;
         }
-
+        
         // 停止当前正在朗读的内容
         this.stop();
-
+        
         // 处理停顿标记
         if (text && text.includes('Pause')) {
             this.speakWithPauses(text, onEnd);
             return;
         }
-
+        
         // 创建新的语音对象
         this.currentUtterance = new SpeechSynthesisUtterance(text);
-
+        
         // 设置语音参数
         if (this.voice) {
             this.currentUtterance.voice = this.voice;
+            console.log('应用语音设置:', this.voice.name);
         }
         this.currentUtterance.rate = this.rate;
         this.currentUtterance.pitch = this.pitch;
         this.currentUtterance.volume = this.volume;
-
+        
+        console.log('语音参数 - 语速:', this.rate, '音调:', this.pitch, '音量:', this.volume);
+        
         // 设置事件处理函数
         this.currentUtterance.onstart = () => {
             this.isPlaying = true;
             console.log('开始朗读:', text);
         };
-
+        
         this.currentUtterance.onend = () => {
             this.isPlaying = false;
             this.currentUtterance = null; // 清除当前语音对象
