@@ -1,0 +1,267 @@
+<template>
+  <section id="upload" class="mb-16">
+    <div class="bg-darker/60 backdrop-blur-sm rounded-lg border border-primary/20 p-6 md:p-8 transition-tech hover:border-primary/40">
+      <h3 class="text-xl font-bold mb-6 flex items-center">
+        <i class="fa fa-upload text-primary mr-3" aria-hidden="true"></i> 文档上传
+      </h3>
+
+      <div 
+        id="upload-area" 
+        class="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center hover:border-primary transition-tech focus-visible-outline group"
+        @dragover.prevent="handleDragOver"
+        @drop.prevent="handleDrop"
+        @click="triggerFileSelect"
+        tabindex="0"
+        role="button"
+        aria-label="拖拽文件到此处或点击选择文件上传"
+      >
+        <div class="max-w-md mx-auto">
+          <div class="w-16 h-16 mx-auto mb-4 text-primary group-hover:scale-110 transition-tech">
+            <i class="fa fa-file-text-o text-5xl" aria-hidden="true"></i>
+          </div>
+          <h4 class="text-lg font-medium mb-2">拖放文件到此处，或点击选择文件</h4>
+          <p class="text-gray-400 mb-6">支持 PDF、图片(JPG/PNG)和 Word 文档(DOCX)</p>
+
+          <button 
+            class="inline-block bg-primary/20 hover:bg-primary/30 text-primary font-medium px-5 py-2.5 rounded-lg border border-primary/40 transition-tech cursor-pointer focus-visible-outline"
+            @click.stop="triggerFileSelect"
+            aria-label="选择文件上传"
+          >
+            <i class="fa fa-folder-open mr-2" aria-hidden="true"></i>选择文件
+          </button>
+
+          <p class="text-sm text-gray-400 mt-4">快捷键: <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+U</kbd> 上传文件</p>
+          
+          <input 
+            ref="fileInput" 
+            type="file" 
+            class="hidden" 
+            multiple 
+            accept=".pdf,.jpg,.jpeg,.png,.docx"
+            @change="handleFileSelect"
+          >
+        </div>
+      </div>
+
+      <!-- 上传文件列表 -->
+      <div class="mt-8" v-if="uploadedFiles.length > 0">
+        <h4 class="font-medium mb-4">最近上传的文件</h4>
+        <div class="space-y-3">
+          <div 
+            v-for="(file, index) in uploadedFiles" 
+            :key="index"
+            class="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10 hover:border-primary/30 transition-tech"
+          >
+            <div class="flex items-center">
+              <div class="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary mr-3">
+                <i :class="getFileIcon(file.type)" aria-hidden="true"></i>
+              </div>
+              <div>
+                <p class="font-medium">{{ file.name }}</p>
+                <p class="text-sm" :class="getFileStatusClass(file.status)">
+                  {{ formatFileSize(file.size) }} · {{ getFileStatusText(file.status) }}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <template v-if="file.status === 'completed'">
+                <button 
+                  class="text-primary hover:text-secondary transition-tech focus-visible-outline p-2 rounded"
+                  :aria-label="`阅读文档 ${file.name}`"
+                  @click="readDocument(file)"
+                >
+                  <i class="fa fa-play-circle-o" aria-hidden="true"></i>
+                </button>
+              </template>
+              <template v-else-if="file.status === 'processing'">
+                <div class="w-24">
+                  <div class="h-2 bg-primary/10 rounded-full overflow-hidden border border-primary/30">
+                    <div 
+                      class="h-full bg-gradient-to-r from-primary to-secondary rounded-full" 
+                      :style="{ width: file.progress + '%' }"
+                    ></div>
+                  </div>
+                </div>
+              </template>
+              <template v-else-if="file.status === 'error'">
+                <button 
+                  class="text-accent hover:text-accent/80 transition-tech focus-visible-outline p-2 rounded"
+                  :aria-label="`重新上传 ${file.name}`"
+                  @click="retryUpload(file)"
+                >
+                  <i class="fa fa-refresh" aria-hidden="true"></i>
+                </button>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import documentProcessor from '../utils/documentProcessor.js';
+import storage from '../utils/storage.js';
+
+export default {
+  name: 'DocumentUploader',
+  data() {
+    return {
+      uploadedFiles: []
+    }
+  },
+  methods: {
+    triggerFileSelect() {
+      this.$refs.fileInput.click();
+    },
+    handleFileSelect(event) {
+      const files = event.target.files;
+      this.processFiles(files);
+    },
+    handleDragOver(event) {
+      event.preventDefault();
+    },
+    handleDrop(event) {
+      const files = event.dataTransfer.files;
+      this.processFiles(files);
+    },
+    processFiles(files) {
+      // 处理选择的文件
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const fileInfo = {
+          name: file.name,
+          size: file.size,
+          type: this.getFileType(file.name),
+          status: 'processing',
+          progress: 0,
+          fileObject: file // 保存文件对象用于后续处理
+        };
+        
+        this.uploadedFiles.unshift(fileInfo);
+        this.simulateProcessing(fileInfo);
+      }
+    },
+    async simulateProcessing(fileInfo) {
+      try {
+        // 模拟处理过程
+        const interval = setInterval(() => {
+          if (fileInfo.progress < 90) {
+            fileInfo.progress += Math.floor(Math.random() * 10) + 1;
+            if (fileInfo.progress > 90) {
+              fileInfo.progress = 90;
+            }
+          }
+        }, 200);
+        
+        // 实际处理文件
+        const result = await documentProcessor.process(fileInfo.fileObject);
+        
+        // 清除模拟进度定时器
+        clearInterval(interval);
+        
+        // 更新文件状态
+        if (result.success) {
+          fileInfo.status = 'completed';
+          fileInfo.progress = 100;
+          fileInfo.content = result.content;
+          fileInfo.metadata = result.metadata || {};
+          
+          // 保存到本地存储
+          storage.saveDocument(fileInfo);
+        } else {
+          fileInfo.status = 'error';
+          fileInfo.progress = 0;
+          fileInfo.error = result.error;
+        }
+      } catch (error) {
+        console.error('文件处理失败:', error);
+        fileInfo.status = 'error';
+        fileInfo.progress = 0;
+        fileInfo.error = '文件处理失败: ' + error.message;
+      }
+    },
+    formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    },
+    getFileType(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      if (['pdf'].includes(ext)) return 'pdf';
+      if (['doc', 'docx'].includes(ext)) return 'docx';
+      if (['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(ext)) return 'image';
+      return 'unknown';
+    },
+    getFileIcon(fileType) {
+      switch (fileType) {
+        case 'pdf':
+          return 'fa fa-file-pdf-o';
+        case 'docx':
+          return 'fa fa-file-word-o';
+        case 'image':
+          return 'fa fa-file-image-o';
+        default:
+          return 'fa fa-file-o';
+      }
+    },
+    getFileStatusText(status) {
+      switch (status) {
+        case 'completed':
+          return '处理完成';
+        case 'processing':
+          return '处理中';
+        case 'error':
+          return '处理错误: ' + (this.error || '无法识别文件内容');
+        default:
+          return '未知状态';
+      }
+    },
+    getFileStatusClass(status) {
+      switch (status) {
+        case 'completed':
+          return 'text-gray-400';
+        case 'processing':
+          return 'text-gray-400';
+        case 'error':
+          return 'text-accent';
+        default:
+          return 'text-gray-400';
+      }
+    },
+    readDocument(file) {
+      // 触发阅读文档事件
+      this.$emit('read-document', file);
+    },
+    retryUpload(file) {
+      // 重新上传文件
+      file.status = 'processing';
+      file.progress = 0;
+      this.simulateProcessing(file);
+    }
+  },
+  mounted() {
+    // 添加键盘事件监听
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+U 快捷键上传文件
+      if (e.ctrlKey && e.key === 'u') {
+        e.preventDefault();
+        this.triggerFileSelect();
+      }
+    });
+    
+    // 从本地存储加载文档历史记录
+    const savedDocuments = storage.getDocuments();
+    if (savedDocuments && savedDocuments.length > 0) {
+      this.uploadedFiles = savedDocuments;
+    }
+  }
+}
+</script>
+
+<style scoped>
+/* 可以在这里添加组件特定的样式 */
+</style>

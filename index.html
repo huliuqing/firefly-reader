@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萤火虫 - 智能语音阅读器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script type="module" src="/src/main.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7272AA', // 紫色主色调
+                        secondary: '#5A5AA5', // 辅助色
+                        dark: '#0F172A', // 深色背景
+                        darker: '#020617', // 更深色背景
+                        light: '#F1F5F9', // 浅色文本
+                        accent: '#F43F5E', // 强调色/警告色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 10px rgba(114, 114, 170, 0.5), 0 0 20px rgba(114, 114, 170, 0.2)',
+                        'glow-sm': '0 0 5px rgba(114, 114, 170, 0.5)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities { 
+            .content-auto { content-visibility: auto; } 
+            .text-shadow { text-shadow: 0 0 8px rgba(114, 114, 170, 0.5); } 
+            .border-glow { box-shadow: 0 0 5px rgba(114, 114, 170, 0.7); } 
+            .bg-grid { 
+                background-size: 40px 40px; 
+                background-image: linear-gradient(to right, rgba(114, 114, 170, 0.05) 1px, transparent 1px), 
+                                  linear-gradient(to bottom, rgba(114, 114, 170, 0.05) 1px, transparent 1px); 
+            } 
+            .focus-visible-outline { 
+                @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark; 
+            } 
+            .transition-tech { @apply transition-all duration-300 ease-in-out; } 
+        }
+    </style>
+</head>
+<body class="bg-dark text-light font-sans antialiased bg-grid">
+    <div id="app"></div>
+</body>
+</html>
