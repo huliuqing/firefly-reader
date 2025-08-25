@@ -28,5 +28,6 @@ module.exports = {
     '!src/main.js',
     '!src/App.vue'
   ],
-  coverageDirectory: '<rootDir>/tests/coverage'
+  coverageDirectory: '<rootDir>/tests/coverage',
+  testEnvironment: 'jsdom'
 };

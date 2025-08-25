@@ -49,11 +49,15 @@ firefly-reader/
 │   └── utils/                  # 工具函数目录
 │       ├── documentProcessor.js # 文档处理工具
 │       ├── speechSynthesizer.js # 语音合成工具
-│       └── storage.js          # 本地存储工具
+│       ├── storage.js          # 本地存储工具
+│       ├── accessibility.js    # 无障碍功能工具
+│       └── theme.js            # 主题管理工具
 ├── tests/
 │   ├── setup.js                # 测试环境设置
 │   ├── unit/                   # 单元测试
-│   └── integration/            # 集成测试
+│   ├── integration/            # 集成测试
+│   ├── performance/            # 性能测试
+│   └── e2e/                    # 端到端测试
 └── coverage/                   # 测试覆盖率报告
 ```
 
@@ -124,7 +128,19 @@ npm run preview
 # 运行所有单元测试
 npm run test:unit
 
-# 运行测试并生成覆盖率报告
+# 运行集成测试
+npm run test:integration
+
+# 运行性能测试
+npm run test:performance
+
+# 运行端到端测试
+npm run test:e2e
+
+# 运行测试并监视文件变化
+npm run test:watch
+
+# 运行所有测试并生成覆盖率报告
 npm run test:coverage
 
 # 运行所有测试
@@ -141,7 +157,7 @@ file:///Users/huliuqing/workspace/html/firefly-reader/index.html
 
 ## 项目任务进度
 
-当前已完成 v0.0.2 版本的前两个阶段任务：
+当前已完成 v0.0.2 版本的前三个阶段任务：
 
 ### 第一阶段：UI/UX实现与设计统一 ✅
 - [x] 将现有青色主题(#06B6D4)调整为紫色主题(#7272AA)
@@ -151,7 +167,7 @@ file:///Users/huliuqing/workspace/html/firefly-reader/index.html
 - [x] 完成CSS样式设计
 - [x] 确保无障碍访问特性（焦点管理、键盘导航）
 
-### 第二阶段：核心功能实现 (进行中) ✅
+### 第二阶段：核心功能实现 ✅
 - [x] 实现PDF文档处理（使用模拟实现）
 - [x] 实现图片OCR识别（使用模拟实现）
 - [x] 实现Word文档处理（使用模拟实现）
@@ -174,6 +190,17 @@ file:///Users/huliuqing/workspace/html/firefly-reader/index.html
 - [x] 实现语音引导开关
 - [x] 实现最近文档清除功能
 
+### 第三阶段：无障碍优化 ✅
+- [x] 完善键盘导航支持
+- [x] 实现快捷键操作
+- [x] 优化焦点管理
+- [x] 实现页面加载语音提示
+- [x] 实现焦点变化自动播报
+- [x] 实现操作完成语音反馈
+- [x] 实现高对比度主题切换
+- [x] 确保文本与背景有足够对比度
+- [x] 符合WCAG 2.0 AA级别标准
+
 ## 核心功能模块
 
 ### 文档处理模块
@@ -192,12 +219,18 @@ file:///Users/huliuqing/workspace/html/firefly-reader/index.html
 - 保存用户设置
 - 保存文档历史记录
 
+### 无障碍功能模块
+- **AccessibilityHelper**: 提供屏幕阅读器支持和键盘导航增强
+- **ThemeManager**: 管理应用主题和高对比度模式
+
 ## 测试
 
 本项目包含全面的测试套件，确保代码质量和功能正确性：
 
 - **单元测试**: 针对每个独立模块和功能进行测试
 - **集成测试**: 测试多个模块之间的交互
+- **性能测试**: 确保应用在各种负载下的性能表现
+- **跨浏览器兼容性测试**: 确保在不同浏览器中的兼容性
 - **覆盖率报告**: 确保大部分代码都被测试覆盖
 
 ## 后续迭代方向
