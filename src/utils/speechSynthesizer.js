@@ -137,7 +137,35 @@ class SpeechSynthesizer {
     
     this.currentUtterance.onerror = (event) => {
       this.isPlaying = false;
-      console.error('朗读出错:', event.error);
+      this.currentUtterance = null;
+      console.error('朗读出错:', event.error, event);
+      
+      // 提供更详细的错误信息
+      let errorMessage = '未知错误';
+      switch (event.error) {
+        case 'interrupted':
+          errorMessage = '语音朗读被中断';
+          break;
+        case 'network':
+          errorMessage = '网络错误，无法获取语音数据';
+          break;
+        case 'synthesis-failed':
+          errorMessage = '语音合成失败';
+          break;
+        case 'synthesis-unavailable':
+          errorMessage = '语音合成服务不可用';
+          break;
+        case 'voice-unavailable':
+          errorMessage = '指定的语音类型不可用';
+          break;
+        case 'lang-not-supported':
+          errorMessage = '不支持的语言';
+          break;
+        default:
+          errorMessage = event.error || '语音朗读出错';
+      }
+      
+      console.error('朗读出错详情:', errorMessage);
     };
     
     // 开始朗读

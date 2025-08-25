@@ -73,7 +73,7 @@
       </section>
 
       <!-- 文档上传模块 -->
-      <DocumentUploader @read-document="readDocument" ref="uploader" />
+      <DocumentUploader @read-document="readDocument" ref="uploader" :clear-trigger="clearDocumentsTrigger" />
 
       <!-- 文档阅读模块 -->
       <DocumentReader :document="currentDocument" ref="reader" />
@@ -100,6 +100,7 @@ import Settings from './components/Settings.vue';
 import HelpAndFeedback from './components/HelpAndFeedback.vue';
 import themeManager from './utils/theme.js';
 import accessibility from './utils/accessibility.js';
+import storage from './utils/storage.js';
 import userExperience from './utils/userExperience.js';
 
 export default {
@@ -112,10 +113,11 @@ export default {
   },
   data() {
     return {
+      currentDocument: null,
       highContrastMode: false,
       voiceGuideEnabled: true,
       nightMode: false,
-      currentDocument: null
+      clearDocumentsTrigger: false
     }
   },
   methods: {
@@ -165,9 +167,12 @@ export default {
         accessibility.speak(`准备阅读文档: ${file.name}`);
       }
       
-      // 平滑滚动到阅读器位置
+      // 平滑滚动到阅读器
       this.$nextTick(() => {
-        userExperience.smoothScrollTo('reader');
+        const readerElement = document.getElementById('reader');
+        if (readerElement) {
+          readerElement.scrollIntoView({ behavior: 'smooth' });
+        }
       });
     },
     onSettingsSaved(settings) {
@@ -225,17 +230,8 @@ export default {
       }
     });
     
-    // 加载主题设置
-    const savedHighContrastMode = themeManager.loadSettings();
-    if (savedHighContrastMode) {
-      this.highContrastMode = true;
-    }
-    
-    // 加载夜间模式设置
-    const savedNightMode = userExperience.loadNightModeSetting();
-    if (savedNightMode) {
-      this.nightMode = true;
-    }
+    // 初始化主题
+    themeManager.init();
     
     console.log('萤火虫应用已加载');
     

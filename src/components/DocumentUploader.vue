@@ -164,10 +164,10 @@ export default {
         };
         
         this.uploadedFiles.unshift(fileInfo);
-        this.simulateProcessing(fileInfo);
+        this.processFile(fileInfo);
       }
     },
-    async simulateProcessing(fileInfo) {
+    async processFile(fileInfo) {
       try {
         // 语音提示
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
@@ -184,6 +184,8 @@ export default {
             if (fileInfo.progress > 90) {
               fileInfo.progress = 90;
             }
+            // 强制更新视图
+            this.$forceUpdate();
           }
         }, 200);
         
@@ -221,8 +223,11 @@ export default {
           }
           
           // 显示提示
-          userExperience.showToast(`文件 ${fileInfo.name} 处理失败`, 'error');
+          userExperience.showToast(`文件 ${fileInfo.name} 处理失败: ${result.error}`, 'error');
         }
+        
+        // 强制更新视图
+        this.$forceUpdate();
       } catch (error) {
         console.error('文件处理失败:', error);
         fileInfo.status = 'error';
@@ -235,7 +240,7 @@ export default {
         }
         
         // 显示提示
-        userExperience.showToast(`文件 ${fileInfo.name} 处理失败`, 'error');
+        userExperience.showToast(`文件 ${fileInfo.name} 处理失败: ${error.message}`, 'error');
       }
     },
     formatFileSize(bytes) {
@@ -304,7 +309,7 @@ export default {
       // 重新上传文件
       file.status = 'processing';
       file.progress = 0;
-      this.simulateProcessing(file);
+      this.processFile(file);
       
       // 语音提示
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
@@ -329,6 +334,21 @@ export default {
     const savedDocuments = storage.getDocuments();
     if (savedDocuments && savedDocuments.length > 0) {
       this.uploadedFiles = savedDocuments;
+    }
+  },
+  props: {
+    clearTrigger: {
+      type: Boolean,
+      default: false
+    }
+  },
+  watch: {
+    clearTrigger: {
+      handler(newVal) {
+        if (newVal) {
+          this.uploadedFiles = [];
+        }
+      }
     }
   }
 }
