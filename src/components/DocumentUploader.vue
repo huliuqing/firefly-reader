@@ -53,7 +53,7 @@
           <div 
             v-for="(file, index) in uploadedFiles" 
             :key="index"
-            class="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10 hover:border-primary/30 transition-tech"
+            class="flex items-center justify-between p-3 bg-primary/5 rounded-lg border border-primary/10 hover:border-primary/30 transition-all duration-300"
             :aria-label="`${file.name}, ${formatFileSize(file.size)}, ${getFileStatusText(file.status)}`"
           >
             <div class="flex items-center">
@@ -81,7 +81,7 @@
                 <div class="w-24">
                   <div class="h-2 bg-primary/10 rounded-full overflow-hidden border border-primary/30">
                     <div 
-                      class="h-full bg-gradient-to-r from-primary to-secondary rounded-full" 
+                      class="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-300" 
                       :style="{ width: file.progress + '%' }"
                       :aria-label="`处理进度 ${file.progress}%`"
                       role="progressbar"
@@ -113,6 +113,7 @@
 import documentProcessor from '../utils/documentProcessor.js';
 import storage from '../utils/storage.js';
 import accessibility from '../utils/accessibility.js';
+import userExperience from '../utils/userExperience.js';
 
 export default {
   name: 'DocumentUploader',
@@ -145,6 +146,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`已拖拽${files.length}个文件，正在处理中`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`已拖拽${files.length}个文件，正在处理中`, 'info');
     },
     processFiles(files) {
       // 处理选择的文件
@@ -169,6 +173,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak(`正在处理文件 ${fileInfo.name}`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`正在处理文件 ${fileInfo.name}`, 'info');
         
         // 模拟处理过程
         const interval = setInterval(() => {
@@ -200,6 +207,9 @@ export default {
           if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
             accessibility.speak(`文件 ${fileInfo.name} 处理完成`);
           }
+          
+          // 显示提示
+          userExperience.showToast(`文件 ${fileInfo.name} 处理完成`, 'success');
         } else {
           fileInfo.status = 'error';
           fileInfo.progress = 0;
@@ -209,6 +219,9 @@ export default {
           if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
             accessibility.speak(`文件 ${fileInfo.name} 处理失败`);
           }
+          
+          // 显示提示
+          userExperience.showToast(`文件 ${fileInfo.name} 处理失败`, 'error');
         }
       } catch (error) {
         console.error('文件处理失败:', error);
@@ -220,6 +233,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak(`文件 ${fileInfo.name} 处理失败`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`文件 ${fileInfo.name} 处理失败`, 'error');
       }
     },
     formatFileSize(bytes) {
@@ -280,6 +296,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`准备阅读文档 ${file.name}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`准备阅读文档 ${file.name}`, 'info');
     },
     retryUpload(file) {
       // 重新上传文件
@@ -291,6 +310,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`重新上传文件 ${file.name}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`重新上传文件 ${file.name}`, 'info');
     }
   },
   mounted() {

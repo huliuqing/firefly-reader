@@ -1,4 +1,4 @@
-/* 创建样式文件以支持高对比度模式 */
+/* 创建样式文件以支持高对比度模式和夜间模式 */
 :root {
   --color-primary: #7272AA;
   --color-secondary: #5A5AA5;
@@ -21,6 +21,17 @@ body.high-contrast {
   --color-border: #FFFFFF;
 }
 
+/* 夜间模式样式 */
+body.night-mode {
+  --color-background: #000000;
+  --color-darker: #111111;
+  --color-dark: #1A1A1A;
+  --color-foreground: #E0E0E0;
+  --color-primary: #9B9BFF;
+  --color-secondary: #7A7AFF;
+  --color-accent: #FF6B8B;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
@@ -37,6 +48,12 @@ body {
 body.high-contrast .focus-visible-enhanced:focus {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+/* 夜间模式下的焦点增强 */
+body.night-mode .focus-visible-enhanced:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* 按钮样式增强 */
@@ -90,4 +107,37 @@ body.high-contrast .focus-visible-enhanced:focus {
 
 .high-contrast .progress-fill {
   background-color: var(--color-primary);
+}
+
+/* 夜间模式特殊样式 */
+.night-mode .bg-darker\/60 {
+  background-color: rgba(26, 26, 26, 0.6);
+}
+
+.night-mode .bg-darker\/80 {
+  background-color: rgba(26, 26, 26, 0.8);
+}
+
+.night-mode .bg-dark\/50 {
+  background-color: rgba(26, 26, 26, 0.5);
+}
+
+.night-mode .bg-primary\/5 {
+  background-color: rgba(155, 155, 255, 0.05);
+}
+
+.night-mode .bg-primary\/10 {
+  background-color: rgba(155, 155, 255, 0.1);
+}
+
+.night-mode .bg-primary\/20 {
+  background-color: rgba(155, 155, 255, 0.2);
+}
+
+.night-mode .text-gray-300 {
+  color: #CCCCCC;
+}
+
+.night-mode .text-gray-400 {
+  color: #AAAAAA;
 }

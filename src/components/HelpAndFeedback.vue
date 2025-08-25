@@ -11,7 +11,7 @@
           <h4 class="text-lg font-medium mb-4 pb-2 border-b border-primary/20">使用指南</h4>
           
           <div class="space-y-4">
-            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10 transition-all duration-300 hover:border-primary/30">
               <h5 class="font-medium mb-2 flex items-center">
                 <i class="fa fa-upload text-primary mr-2" aria-hidden="true"></i>
                 上传文档
@@ -24,7 +24,7 @@
               </ol>
             </div>
             
-            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10 transition-all duration-300 hover:border-primary/30">
               <h5 class="font-medium mb-2 flex items-center">
                 <i class="fa fa-book text-primary mr-2" aria-hidden="true"></i>
                 阅读文档
@@ -37,7 +37,7 @@
               </ol>
             </div>
             
-            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10">
+            <div class="p-4 bg-primary/5 rounded-lg border border-primary/10 transition-all duration-300 hover:border-primary/30">
               <h5 class="font-medium mb-2 flex items-center">
                 <i class="fa fa-cog text-primary mr-2" aria-hidden="true"></i>
                 个性化设置
@@ -48,6 +48,7 @@
                 <li>启用语音引导获取操作提示</li>
                 <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+H</kbd> 快捷键切换高对比度模式</li>
                 <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+G</kbd> 快捷键切换语音引导</li>
+                <li>使用 <kbd class="px-1.5 py-0.5 bg-primary/10 border border-primary/30 rounded text-xs">Ctrl+N</kbd> 快捷键切换夜间模式</li>
               </ul>
             </div>
           </div>
@@ -66,41 +67,47 @@
                 </tr>
               </thead>
               <tbody>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+U</kbd>
                   </td>
                   <td class="p-3">上传文档</td>
                 </tr>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+P</kbd>
                   </td>
                   <td class="p-3">播放/暂停</td>
                 </tr>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+←</kbd>
                   </td>
                   <td class="p-3">上一段</td>
                 </tr>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+Shift+→</kbd>
                   </td>
                   <td class="p-3">下一段</td>
                 </tr>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+H</kbd>
                   </td>
                   <td class="p-3">切换高对比度模式</td>
                 </tr>
-                <tr class="border-b border-primary/10 hover:bg-primary/5">
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
                   <td class="p-3 font-mono">
                     <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+G</kbd>
                   </td>
                   <td class="p-3">切换语音引导</td>
+                </tr>
+                <tr class="border-b border-primary/10 hover:bg-primary/5 transition-colors duration-200">
+                  <td class="p-3 font-mono">
+                    <kbd class="px-2 py-1 bg-primary/10 border border-primary/30 rounded">Ctrl+N</kbd>
+                  </td>
+                  <td class="p-3">切换夜间模式</td>
                 </tr>
               </tbody>
             </table>
@@ -116,7 +123,7 @@
                 <textarea 
                   id="feedback" 
                   rows="4" 
-                  class="w-full bg-dark border border-primary/30 rounded-lg p-3 text-gray-300 focus:border-primary focus:ring-1 focus:ring-primary focus-visible-outline"
+                  class="w-full bg-dark border border-primary/30 rounded-lg p-3 text-gray-300 focus:border-primary focus:ring-1 focus:ring-primary focus-visible-outline transition-all duration-200"
                   placeholder="请在此输入您的反馈意见..."
                   v-model="feedbackContent"
                   aria-label="反馈内容输入框"
@@ -125,7 +132,7 @@
               
               <button 
                 type="submit" 
-                class="w-full bg-primary hover:bg-secondary text-white font-medium py-2.5 rounded-lg transition-tech focus-visible-outline"
+                class="w-full bg-primary hover:bg-secondary text-white font-medium py-2.5 rounded-lg transition-all duration-300 focus-visible-outline shadow-glow hover:shadow-glow-sm"
                 :disabled="isSubmitting"
                 aria-label="提交反馈"
               >
@@ -141,6 +148,7 @@
 
 <script>
 import accessibility from '../utils/accessibility.js';
+import userExperience from '../utils/userExperience.js';
 
 export default {
   name: 'HelpAndFeedback',
@@ -157,6 +165,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak('请输入反馈内容');
         }
+        
+        // 显示提示
+        userExperience.showToast('请输入反馈内容', 'warning');
         return;
       }
       
@@ -173,6 +184,9 @@ export default {
           accessibility.speak('反馈已提交，感谢您的意见');
         }
         
+        // 显示提示
+        userExperience.showToast('反馈已提交，感谢您的意见', 'success');
+        
         // 清空反馈内容
         this.feedbackContent = '';
       } catch (error) {
@@ -182,6 +196,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak('提交反馈失败，请稍后重试');
         }
+        
+        // 显示提示
+        userExperience.showToast('提交反馈失败，请稍后重试', 'error');
       } finally {
         this.isSubmitting = false;
       }

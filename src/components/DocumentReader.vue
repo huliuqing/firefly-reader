@@ -113,10 +113,10 @@
 
         <div v-for="(paragraph, index) in currentDocument.content" :key="index">
           <p 
-            class="mb-4 p-2 rounded"
+            class="mb-4 p-2 rounded transition-all duration-300"
             :class="{
-              'bg-primary/10 border-l-4 border-primary': currentSegmentIndex === index,
-              'bg-dark/50': currentSegmentIndex !== index
+              'bg-primary/10 border-l-4 border-primary shadow-lg': currentSegmentIndex === index,
+              'bg-dark/50 hover:bg-primary/5': currentSegmentIndex !== index
             }"
             :aria-label="`第${index + 1}段，内容：${paragraph}`"
           >
@@ -176,6 +176,7 @@
 import speechSynthesizer from '../utils/speechSynthesizer.js';
 import storage from '../utils/storage.js';
 import accessibility from '../utils/accessibility.js';
+import userExperience from '../utils/userExperience.js';
 
 export default {
   name: 'DocumentReader',
@@ -191,7 +192,8 @@ export default {
       currentSegmentIndex: 0,
       currentSection: {
         title: ''
-      }
+      },
+      speechOptimizationLevel: 1 // 语音优化级别 (0-2)
     }
   },
   computed: {
@@ -244,7 +246,12 @@ export default {
       }
       
       this.currentSegmentIndex = index;
-      const text = this.currentDocument.content[index];
+      let text = this.currentDocument.content[index];
+      
+      // 根据优化级别优化文本
+      if (this.speechOptimizationLevel > 0) {
+        text = userExperience.optimizeSpeechText(text);
+      }
       
       // 语音提示当前段落
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
@@ -298,6 +305,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`书签已${this.isBookmarked ? '添加' : '移除'}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`书签已${this.isBookmarked ? '添加' : '移除'}`, 'info');
     },
     generateSummary() {
       // 生成文档摘要
@@ -307,6 +317,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak('正在生成文档摘要');
       }
+      
+      // 显示提示
+      userExperience.showToast('正在生成文档摘要', 'info');
     },
     previousPage() {
       if (this.currentPage > 1) {
@@ -316,6 +329,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak(`已跳转到第${this.currentPage}页`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`已跳转到第${this.currentPage}页`, 'info');
       }
     },
     nextPage() {
@@ -327,6 +343,9 @@ export default {
         if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
           accessibility.speak(`已跳转到第${this.currentPage}页`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`已跳转到第${this.currentPage}页`, 'info');
       }
     },
     goToPage(page) {
@@ -336,6 +355,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`已跳转到第${page}页`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`已跳转到第${page}页`, 'info');
     },
     saveDocument() {
       console.log('保存文档');
@@ -344,6 +366,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak('文档已保存');
       }
+      
+      // 显示提示
+      userExperience.showToast('文档已保存', 'success');
     },
     shareDocument() {
       console.log('分享文档');
@@ -352,6 +377,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak('正在分享文档');
       }
+      
+      // 显示提示
+      userExperience.showToast('正在分享文档', 'info');
     },
     loadDocument(document) {
       this.currentDocument = document;
@@ -363,6 +391,9 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak(`已加载文档 ${document.name}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`已加载文档 ${document.name}`, 'success');
     }
   },
   mounted() {
@@ -393,6 +424,15 @@ export default {
       if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
         accessibility.speak('当前浏览器不支持语音朗读功能');
       }
+      
+      // 显示提示
+      userExperience.showToast('当前浏览器不支持语音朗读功能', 'warning');
+    }
+    
+    // 从存储中加载语音优化级别
+    const settings = storage.getSettings();
+    if (settings && settings.speechOptimizationLevel !== undefined) {
+      this.speechOptimizationLevel = settings.speechOptimizationLevel;
     }
   },
   props: {

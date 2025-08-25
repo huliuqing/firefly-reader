@@ -52,6 +52,28 @@
                 aria-label="调节默认语速"
               >
             </div>
+            
+            <div>
+              <div class="flex justify-between mb-2">
+                <label for="speech-optimization" class="text-sm font-medium">语音自然度优化</label>
+                <span id="speech-optimization-value" class="text-sm font-medium">{{ speechOptimizationLevel }}</span>
+              </div>
+              <input 
+                type="range" 
+                id="speech-optimization" 
+                min="0" 
+                max="2" 
+                step="1" 
+                v-model="speechOptimizationLevel"
+                class="w-full accent-primary focus-visible-outline"
+                aria-label="调节语音自然度优化级别"
+              >
+              <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>基础</span>
+                <span>标准</span>
+                <span>高级</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -110,6 +132,29 @@
               class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
             >
               <div class="flex items-center">
+                <i class="fa fa-moon-o text-primary mr-3" aria-hidden="true"></i>
+                <span>启用夜间模式</span>
+              </div>
+              <div class="relative w-12 h-6">
+                <input 
+                  type="checkbox" 
+                  class="sr-only peer"
+                  v-model="nightMode"
+                  aria-label="切换夜间模式"
+                >
+                <div 
+                  class="block bg-primary/10 border border-primary/30 rounded-full w-full h-full peer-checked:bg-primary transition-tech"
+                ></div>
+                <div 
+                  class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-tech peer-checked:translate-x-6"
+                ></div>
+              </div>
+            </label>
+
+            <label 
+              class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
+            >
+              <div class="flex items-center">
                 <i class="fa fa-volume-up text-primary mr-3" aria-hidden="true"></i>
                 <span>启用语音引导</span>
               </div>
@@ -129,6 +174,30 @@
                 ></div>
               </div>
             </label>
+
+            <div>
+              <label class="block text-sm font-medium mb-2">性能模式</label>
+              <div class="grid grid-cols-3 gap-3">
+                <label 
+                  v-for="mode in performanceModes" 
+                  :key="mode.value"
+                  class="relative cursor-pointer"
+                >
+                  <input 
+                    type="radio" 
+                    name="performance-mode" 
+                    :value="mode.value" 
+                    class="sr-only peer"
+                    v-model="performanceMode"
+                  >
+                  <div 
+                    class="p-3 border border-primary/20 rounded-lg text-center hover:border-primary/40 transition-tech peer-checked:border-primary peer-checked:bg-primary/10"
+                  >
+                    <p class="text-sm">{{ mode.label }}</p>
+                  </div>
+                </label>
+              </div>
+            </div>
 
             <button 
               class="w-full flex items-center justify-center p-3 border border-accent/20 rounded-lg text-gray-300 hover:bg-accent/5 hover:text-accent transition-tech focus-visible-outline"
@@ -167,6 +236,7 @@ import storage from '../utils/storage.js';
 import speechSynthesizer from '../utils/speechSynthesizer.js';
 import themeManager from '../utils/theme.js';
 import accessibility from '../utils/accessibility.js';
+import userExperience from '../utils/userExperience.js';
 
 export default {
   name: 'Settings',
@@ -177,11 +247,19 @@ export default {
         { label: '男声', value: 'male', icon: 'fa fa-male' },
         { label: '女声', value: 'female', icon: 'fa fa-female' }
       ],
+      performanceModes: [
+        { label: '性能优先', value: 'performance' },
+        { label: '平衡模式', value: 'balanced' },
+        { label: '质量优先', value: 'quality' }
+      ],
       selectedVoice: 'default',
       defaultSpeed: 1.0,
+      speechOptimizationLevel: 1,
       autoPlayNext: true,
       highContrastMode: false,
-      voiceGuide: true
+      nightMode: false,
+      voiceGuide: true,
+      performanceMode: 'balanced'
     }
   },
   methods: {
@@ -195,6 +273,9 @@ export default {
         accessibility.speak('最近文档记录已清除');
       }
       
+      // 显示提示
+      userExperience.showToast('最近文档记录已清除', 'success');
+      
       // 触发事件通知其他组件
       this.$emit('documents-cleared');
     },
@@ -202,9 +283,12 @@ export default {
       // 重置为默认值
       this.selectedVoice = 'default';
       this.defaultSpeed = 1.0;
+      this.speechOptimizationLevel = 1;
       this.autoPlayNext = true;
       this.highContrastMode = false;
+      this.nightMode = false;
       this.voiceGuide = true;
+      this.performanceMode = 'balanced';
       
       console.log('重置为默认值');
       
@@ -212,15 +296,21 @@ export default {
       if (accessibility.isSupported() && this.voiceGuide) {
         accessibility.speak('设置已重置为默认值');
       }
+      
+      // 显示提示
+      userExperience.showToast('设置已重置为默认值', 'info');
     },
     saveSettings() {
       // 保存设置
       const settings = {
         selectedVoice: this.selectedVoice,
         defaultSpeed: this.defaultSpeed,
+        speechOptimizationLevel: this.speechOptimizationLevel,
         autoPlayNext: this.autoPlayNext,
         highContrastMode: this.highContrastMode,
-        voiceGuide: this.voiceGuide
+        nightMode: this.nightMode,
+        voiceGuide: this.voiceGuide,
+        performanceMode: this.performanceMode
       };
       
       // 保存到本地存储
@@ -236,6 +326,9 @@ export default {
         accessibility.speak('设置已保存');
       }
       
+      // 显示提示
+      userExperience.showToast('设置已保存', 'success');
+      
       // 触发保存事件
       this.$emit('settings-saved', settings);
     },
@@ -246,6 +339,8 @@ export default {
       
       // 应用界面设置
       themeManager.toggleHighContrastMode(settings.highContrastMode);
+      userExperience.toggleNightMode(settings.nightMode);
+      userExperience.setPerformanceMode(settings.performanceMode);
       
       // 应用语音引导设置
       accessibility.setVoiceGuide(settings.voiceGuide);
@@ -256,9 +351,12 @@ export default {
       if (settings) {
         this.selectedVoice = settings.selectedVoice || 'default';
         this.defaultSpeed = settings.defaultSpeed || 1.0;
+        this.speechOptimizationLevel = settings.speechOptimizationLevel !== undefined ? settings.speechOptimizationLevel : 1;
         this.autoPlayNext = settings.autoPlayNext !== false; // 默认为true
         this.highContrastMode = settings.highContrastMode || false;
+        this.nightMode = settings.nightMode || false;
         this.voiceGuide = settings.voiceGuide !== false; // 默认为true
+        this.performanceMode = settings.performanceMode || 'balanced';
         
         // 应用设置
         this.applySettings(settings);
@@ -277,6 +375,9 @@ export default {
         if (accessibility.isSupported() && this.voiceGuide) {
           accessibility.speak(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`, 'info');
       }
       // Ctrl+G 切换语音引导
       else if (e.ctrlKey && e.key === 'g') {
@@ -287,6 +388,22 @@ export default {
         if (accessibility.isSupported() && this.voiceGuide) {
           accessibility.speak(`语音引导已${this.voiceGuide ? '启用' : '禁用'}`);
         }
+        
+        // 显示提示
+        userExperience.showToast(`语音引导已${this.voiceGuide ? '启用' : '禁用'}`, 'info');
+      }
+      // Ctrl+N 切换夜间模式
+      else if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        this.nightMode = !this.nightMode;
+        
+        // 语音提示
+        if (accessibility.isSupported() && this.voiceGuide) {
+          accessibility.speak(`夜间模式已${this.nightMode ? '启用' : '禁用'}`);
+        }
+        
+        // 显示提示
+        userExperience.showToast(`夜间模式已${this.nightMode ? '启用' : '禁用'}`, 'info');
       }
     });
     
@@ -297,8 +414,14 @@ export default {
     highContrastMode(newVal) {
       themeManager.toggleHighContrastMode(newVal);
     },
+    nightMode(newVal) {
+      userExperience.toggleNightMode(newVal);
+    },
     voiceGuide(newVal) {
       accessibility.setVoiceGuide(newVal);
+    },
+    performanceMode(newVal) {
+      userExperience.setPerformanceMode(newVal);
     }
   }
 }

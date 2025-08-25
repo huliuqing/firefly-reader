@@ -11,16 +11,16 @@
         </div>
 
         <nav class="hidden md:flex items-center space-x-6">
-          <a href="#upload" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档上传">
+          <a href="#upload" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档上传" @click="smoothScrollTo('upload')">
             <i class="fa fa-upload mr-1" aria-hidden="true"></i>上传
           </a>
-          <a href="#reader" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档阅读">
+          <a href="#reader" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="文档阅读" @click="smoothScrollTo('reader')">
             <i class="fa fa-book mr-1" aria-hidden="true"></i>阅读
           </a>
-          <a href="#settings" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="设置">
+          <a href="#settings" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="设置" @click="smoothScrollTo('settings')">
             <i class="fa fa-cog mr-1" aria-hidden="true"></i>设置
           </a>
-          <a href="#help" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="帮助与反馈">
+          <a href="#help" class="text-gray-300 hover:text-primary transition-tech focus-visible-outline px-2 py-1 rounded" aria-label="帮助与反馈" @click="smoothScrollTo('help')">
             <i class="fa fa-question-circle mr-1" aria-hidden="true"></i>帮助
           </a>
         </nav>
@@ -43,6 +43,14 @@
             <i class="fa fa-volume-up text-primary" aria-hidden="true"></i>
           </button>
           <button 
+            id="night-mode-toggle" 
+            class="p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-tech focus-visible-outline"
+            aria-label="切换夜间模式"
+            @click="toggleNightMode"
+          >
+            <i class="fa fa-moon-o text-primary" aria-hidden="true"></i>
+          </button>
+          <button 
             class="md:hidden p-2 rounded-full bg-primary/10 hover:bg-primary/20 transition-tech focus-visible-outline"
             aria-label="打开菜单"
           >
@@ -58,7 +66,7 @@
         <div class="max-w-3xl mx-auto">
           <h2 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">智能语音，触手可及</h2>
           <p class="text-gray-300 text-lg mb-8">专为视障人士打造的智能文档阅读系统，让信息获取无障碍</p>
-          <a href="#upload" class="inline-block bg-primary hover:bg-secondary text-white font-medium px-6 py-3 rounded-lg shadow-glow transition-tech focus-visible-outline">
+          <a href="#upload" class="inline-block bg-primary hover:bg-secondary text-white font-medium px-6 py-3 rounded-lg shadow-glow transition-tech focus-visible-outline" @click="smoothScrollTo('upload')">
             <i class="fa fa-upload mr-2" aria-hidden="true"></i>上传文档
           </a>
         </div>
@@ -92,6 +100,7 @@ import Settings from './components/Settings.vue';
 import HelpAndFeedback from './components/HelpAndFeedback.vue';
 import themeManager from './utils/theme.js';
 import accessibility from './utils/accessibility.js';
+import userExperience from './utils/userExperience.js';
 
 export default {
   name: 'App',
@@ -105,6 +114,7 @@ export default {
     return {
       highContrastMode: false,
       voiceGuideEnabled: true,
+      nightMode: false,
       currentDocument: null
     }
   },
@@ -117,6 +127,9 @@ export default {
       if (accessibility.isSupported()) {
         accessibility.speak(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`高对比度模式已${this.highContrastMode ? '启用' : '禁用'}`, 'info');
     },
     toggleVoiceGuide() {
       this.voiceGuideEnabled = !this.voiceGuideEnabled;
@@ -126,6 +139,21 @@ export default {
       if (accessibility.isSupported()) {
         accessibility.speak(`语音引导已${this.voiceGuideEnabled ? '启用' : '禁用'}`);
       }
+      
+      // 显示提示
+      userExperience.showToast(`语音引导已${this.voiceGuideEnabled ? '启用' : '禁用'}`, 'info');
+    },
+    toggleNightMode() {
+      this.nightMode = !this.nightMode;
+      userExperience.toggleNightMode(this.nightMode);
+      
+      // 语音提示
+      if (accessibility.isSupported()) {
+        accessibility.speak(`夜间模式已${this.nightMode ? '启用' : '禁用'}`);
+      }
+      
+      // 显示提示
+      userExperience.showToast(`夜间模式已${this.nightMode ? '启用' : '禁用'}`, 'info');
     },
     readDocument(file) {
       // 处理阅读文档事件
@@ -137,12 +165,9 @@ export default {
         accessibility.speak(`准备阅读文档: ${file.name}`);
       }
       
-      // 滚动到阅读器位置
+      // 平滑滚动到阅读器位置
       this.$nextTick(() => {
-        const readerElement = document.getElementById('reader');
-        if (readerElement) {
-          readerElement.scrollIntoView({ behavior: 'smooth' });
-        }
+        userExperience.smoothScrollTo('reader');
       });
     },
     onSettingsSaved(settings) {
@@ -170,8 +195,14 @@ export default {
         accessibility.speak('文档记录已清除');
       }
       
+      // 显示提示
+      userExperience.showToast('文档记录已清除', 'success');
+      
       // 重置当前文档
       this.currentDocument = null;
+    },
+    smoothScrollTo(elementId) {
+      userExperience.smoothScrollTo(elementId);
     }
   },
   mounted() {
@@ -187,12 +218,23 @@ export default {
         e.preventDefault();
         this.toggleVoiceGuide();
       }
+      // Ctrl+N 切换夜间模式
+      else if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        this.toggleNightMode();
+      }
     });
     
     // 加载主题设置
     const savedHighContrastMode = themeManager.loadSettings();
     if (savedHighContrastMode) {
       this.highContrastMode = true;
+    }
+    
+    // 加载夜间模式设置
+    const savedNightMode = userExperience.loadNightModeSetting();
+    if (savedNightMode) {
+      this.nightMode = true;
     }
     
     console.log('萤火虫应用已加载');
@@ -213,6 +255,14 @@ body.high-contrast {
 
 body.default-contrast {
   filter: none;
+}
+
+/* 夜间模式样式 */
+body.night-mode {
+  --color-background: #000000;
+  --color-foreground: #E0E0E0;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
 }
 
 .text-shadow {
@@ -257,5 +307,37 @@ body.default-contrast {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* Toast提示样式 */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.3s, transform 0.3s;
+  max-width: 300px;
+  word-wrap: break-word;
+}
+
+.toast-info {
+  background-color: #7272AA;
+}
+
+.toast-success {
+  background-color: #10B981;
+}
+
+.toast-warning {
+  background-color: #F59E0B;
+}
+
+.toast-error {
+  background-color: #EF4444;
 }
 </style>
