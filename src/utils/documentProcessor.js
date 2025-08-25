@@ -16,24 +16,53 @@ class PDFProcessor {
    * @returns {Promise<Object>} 处理结果
    */
   async process(file) {
+    let pdfjsLib = null;
+    
     try {
-      // 模拟PDF处理过程
       console.log('开始处理PDF文件:', file.name);
       
-      // 模拟处理时间
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // 动态导入pdfjs-dist库
+      const pdfjsLibModule = await import('pdfjs-dist');
+      pdfjsLib = pdfjsLibModule.default || pdfjsLibModule;
       
-      // 返回模拟的处理结果
+      // 设置PDF.js worker路径
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.min.js';
+      
+      // 读取文件为ArrayBuffer
+      const arrayBuffer = await this.readFileAsArrayBuffer(file);
+      
+      // 加载PDF文档
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const numPages = pdf.numPages;
+      
+      // 提取所有页面的文本内容
+      const content = [];
+      for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        
+        // 将文本内容按段落组织
+        const pageText = textContent.items
+          .map(item => item.str)
+          .join(' ')
+          .trim();
+        
+        if (pageText) {
+          // 将页面文本分割成段落
+          const paragraphs = pageText
+            .split(/\n\s*\n/) // 以空行分割段落
+            .filter(paragraph => paragraph.trim() !== '')
+            .map(paragraph => paragraph.trim());
+          
+          content.push(...paragraphs);
+        }
+      }
+      
+      // 返回处理结果
       return {
         success: true,
-        content: [
-          '这是PDF文档的内容',
-          '包含多个段落',
-          '每个段落都会被分别处理',
-          '以便进行语音朗读',
-          '这是最后一个段落'
-        ],
-        pages: 5,
+        content: content,
+        pages: numPages,
         metadata: {
           title: file.name,
           author: 'Unknown',
@@ -48,6 +77,20 @@ class PDFProcessor {
         error: '无法处理PDF文件: ' + error.message
       };
     }
+  }
+  
+  /**
+   * 将File对象读取为ArrayBuffer
+   * @param {File} file - 要读取的文件
+   * @returns {Promise<ArrayBuffer>} 文件的ArrayBuffer
+   */
+  readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = event => resolve(event.target.result);
+      reader.onerror = error => reject(error);
+      reader.readAsArrayBuffer(file);
+    });
   }
 }
 
