@@ -964,6 +964,14 @@ export default {
     document: {
       type: Object,
       default: null
+    },
+    settings: {
+      type: Object,
+      default: () => ({
+        selectedVoice: 'default',
+        defaultSpeed: 1.0,
+        speechOptimizationLevel: 1
+      })
     }
   },
   watch: {
@@ -974,6 +982,26 @@ export default {
         }
       },
       immediate: true
+    },
+    settings: {
+      handler(newSettings) {
+        // 更新语音优化级别
+        if (newSettings.speechOptimizationLevel !== undefined) {
+          this.speechOptimizationLevel = newSettings.speechOptimizationLevel;
+        }
+        
+        // 更新播放速度
+        if (newSettings.defaultSpeed !== undefined) {
+          this.playSpeed = newSettings.defaultSpeed;
+          speechSynthesizer.setRate(newSettings.defaultSpeed);
+        }
+        
+        // 更新语音类型
+        if (newSettings.selectedVoice !== undefined) {
+          speechSynthesizer.setVoiceType(newSettings.selectedVoice);
+        }
+      },
+      deep: true
     },
     playSpeed(newSpeed) {
       speechSynthesizer.setRate(newSpeed);

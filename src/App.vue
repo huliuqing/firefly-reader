@@ -76,7 +76,7 @@
       <DocumentUploader @read-document="readDocument" ref="uploader" :clear-trigger="clearDocumentsTrigger" />
 
       <!-- 文档阅读模块 -->
-      <DocumentReader :document="currentDocument" ref="reader" />
+      <DocumentReader :document="currentDocument" :settings="settings" ref="reader" />
 
       <!-- 设置模块 -->
       <Settings @settings-saved="onSettingsSaved" @documents-cleared="onDocumentsCleared" ref="settings" />
@@ -117,7 +117,17 @@ export default {
       highContrastMode: false,
       voiceGuideEnabled: true,
       nightMode: false,
-      clearDocumentsTrigger: false
+      clearDocumentsTrigger: false,
+      settings: storage.getSettings() || {
+        selectedVoice: 'default',
+        defaultSpeed: 1.0,
+        speechOptimizationLevel: 1,
+        autoPlayNext: true,
+        highContrastMode: false,
+        nightMode: false,
+        voiceGuide: true,
+        performanceMode: 'balanced'
+      }
     }
   },
   methods: {
@@ -178,6 +188,9 @@ export default {
     onSettingsSaved(settings) {
       // 处理设置保存事件
       console.log('设置已保存:', settings);
+      
+      // 更新应用设置
+      this.settings = { ...this.settings, ...settings };
       
       // 应用高对比度设置
       if (settings.highContrastMode !== undefined) {
