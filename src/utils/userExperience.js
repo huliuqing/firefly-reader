@@ -12,21 +12,41 @@ class UserExperienceOptimizer {
   }
 
   /**
-   * 优化语音合成的自然度
-   * @param {string} text - 要优化的文本
+   * 优化语音文本以提高自然度
+   * @param {string} text - 原始文本
+   * @param {number} level - 优化级别 (1-2)
    * @returns {string} 优化后的文本
    */
-  optimizeSpeechText(text) {
-    if (!text) return text;
-
-    // 添加适当的停顿符号以提高语音自然度
-    return text
-      // 在句号、问号、感叹号后添加短暂停顿
-      .replace(/([。！？?!])\s*/g, '$1\PauseShort ')
-      // 在逗号、分号后添加轻微停顿
-      .replace(/([,，;；])\s*/g, '$1\PauseTiny ')
-      // 在段落结尾添加较长停顿
-      .replace(/(\n\s*){2,}/g, '\n\PauseLong\n');
+  optimizeSpeechText(text, level = 1) {
+    if (!text) return '';
+    
+    console.log('优化前文本:', text, '优化级别:', level);
+    
+    // 基础优化级别
+    if (level >= 1) {
+      // 在标点符号后添加短暂停顿标记
+      text = text.replace(/([，。！？；：])\s*/g, '$1,PauseTiny,');
+      
+      // 处理英文单词间的停顿
+      text = text.replace(/([a-zA-Z])([,\u3001\u3002\uff0c\uff01\uff1f])/g, '$1,PauseTiny,$2');
+    }
+    
+    // 高级优化级别
+    if (level >= 2) {
+      // 处理较长的句子，添加中间停顿
+      text = text.replace(/([^,]{50,100}[,，])/g, '$1,PauseShort,');
+    }
+    
+    // 清理可能产生的多余标记
+    text = text.replace(/,PauseTiny,\s*,PauseTiny,/g, ',PauseTiny,');
+    text = text.replace(/,PauseShort,\s*,PauseShort,/g, ',PauseShort,');
+    
+    // 移除末尾的停顿标记
+    text = text.replace(/,PauseTiny,$|,PauseShort,$/g, '');
+    
+    console.log('优化后文本:', text);
+    
+    return text;
   }
 
   /**

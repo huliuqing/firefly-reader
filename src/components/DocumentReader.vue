@@ -434,7 +434,8 @@ export default {
       
       // 根据优化级别优化文本
       if (this.speechOptimizationLevel > 0) {
-        text = userExperience.optimizeSpeechText(text);
+        text = userExperience.optimizeSpeechText(text, this.speechOptimizationLevel);
+        console.log('语音优化级别:', this.speechOptimizationLevel, '优化后文本:', text);
       }
       
       // 语音提示当前段落
@@ -1003,8 +1004,10 @@ export default {
       },
       deep: true
     },
-    playSpeed(newSpeed) {
-      speechSynthesizer.setRate(newSpeed);
+    playSpeed: {
+      handler(newSpeed) {
+        speechSynthesizer.setRate(newSpeed);
+      }
     },
     currentSegmentIndex(newIndex) {
       // 当前段落变化时的处理
