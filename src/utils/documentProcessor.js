@@ -25,8 +25,8 @@ class PDFProcessor {
       const pdfjsLibModule = await import('pdfjs-dist');
       pdfjsLib = pdfjsLibModule.default || pdfjsLibModule;
       
-      // 设置PDF.js worker路径
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.min.js';
+      // 设置PDF.js worker路径 - 使用CDN版本避免Vite开发环境问题
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       
       // 读取文件为ArrayBuffer
       const arrayBuffer = await this.readFileAsArrayBuffer(file);
