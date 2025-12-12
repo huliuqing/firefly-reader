@@ -13,6 +13,7 @@
         @click="triggerFileSelect"
         @keydown.enter="triggerFileSelect"
         @keydown.space="triggerFileSelect"
+        @mouseenter="handleElementHover('文档上传区域，可拖拽文件至此或点击选择文件')"
         tabindex="0"
         role="button"
         aria-label="拖拽文件到此处或点击选择文件上传"
@@ -27,6 +28,8 @@
           <button 
             class="inline-block bg-primary/20 hover:bg-primary/30 text-primary font-medium px-5 py-2.5 rounded-lg border border-primary/40 transition-tech cursor-pointer focus-visible-outline"
             @click.stop="triggerFileSelect"
+            @mouseenter="handleElementHover('选择文件按钮，点击可打开文件选择对话框')"
+            @focus="handleElementHover('选择文件按钮，点击可打开文件选择对话框')"
             aria-label="选择文件上传"
           >
             <i class="fa fa-folder-open mr-2" aria-hidden="true"></i>选择文件
@@ -73,6 +76,8 @@
                   class="text-primary hover:text-secondary transition-tech focus-visible-outline p-4 rounded-lg text-2xl bg-primary/10 hover:bg-primary/20 border-2 border-primary/30 hover:border-primary"
                   :aria-label="`阅读文档 ${file.name}`"
                   @click="readDocument(file)"
+                  @mouseenter="handleElementHover(`阅读文档按钮，点击可阅读 ${file.name}`)"
+                  @focus="handleElementHover(`阅读文档按钮，点击可阅读 ${file.name}`)"
                 >
                   <i class="fa fa-play-circle-o" aria-hidden="true"></i>
                 </button>
@@ -97,6 +102,8 @@
                   class="text-accent hover:text-accent/80 transition-tech focus-visible-outline p-2 rounded"
                   :aria-label="`重新上传 ${file.name}`"
                   @click="retryUpload(file)"
+                  @mouseenter="handleElementHover(`重新上传按钮，点击可重新上传 ${file.name}`)"
+                  @focus="handleElementHover(`重新上传按钮，点击可重新上传 ${file.name}`)"
                 >
                   <i class="fa fa-refresh" aria-hidden="true"></i>
                 </button>
@@ -335,6 +342,16 @@ export default {
 
       this._notifyUser(`重新上传文件 ${file.name}`);
     },
+    
+    /**
+     * 处理元素悬停事件
+     * @param {string} description - 元素描述
+     */
+    handleElementHover(description) {
+      if (accessibility.isSupported() && this.$parent.voiceGuideEnabled) {
+        accessibility.announce(description);
+      }
+    }
   },
   mounted() {
     // 添加键盘事件监听

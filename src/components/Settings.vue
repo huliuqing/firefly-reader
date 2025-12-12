@@ -11,6 +11,8 @@
             class="flex items-center px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg border border-primary/20 transition-tech focus-visible-outline"
             aria-label="返回上传界面"
             @click="goBack"
+            @mouseenter="handleElementHover('返回按钮，点击可返回到上传界面')"
+            @focus="handleElementHover('返回按钮，点击可返回到上传界面')"
           >
             <i class="fa fa-arrow-left mr-2" aria-hidden="true"></i>
             <span>返回</span>
@@ -19,6 +21,8 @@
             class="flex items-center px-3 py-1.5 bg-primary hover:bg-secondary text-white rounded-lg border border-primary/20 transition-tech focus-visible-outline"
             aria-label="保存设置"
             @click="saveSettings"
+            @mouseenter="handleElementHover('保存设置按钮，点击可保存当前设置')"
+            @focus="handleElementHover('保存设置按钮，点击可保存当前设置')"
           >
             <i class="fa fa-save mr-2" aria-hidden="true"></i>
             <span>保存</span>
@@ -27,6 +31,8 @@
             class="flex items-center px-3 py-1.5 bg-accent hover:bg-accent/80 text-white rounded-lg border border-primary/20 transition-tech focus-visible-outline"
             aria-label="清除文档记录"
             @click="clearDocuments"
+            @mouseenter="handleElementHover('清除文档记录按钮，点击可清除所有文档记录')"
+            @focus="handleElementHover('清除文档记录按钮，点击可清除所有文档记录')"
           >
             <i class="fa fa-trash mr-2" aria-hidden="true"></i>
             <span>清除记录</span>
@@ -47,6 +53,8 @@
                   v-for="language in languages" 
                   :key="language.value"
                   class="relative cursor-pointer"
+                  @mouseenter="handleElementHover(`${language.label}语种选项`)"
+                  @focus="handleElementHover(`${language.label}语种选项`)"
                 >
                   <input 
                     type="radio" 
@@ -79,6 +87,8 @@
                 v-model="defaultSpeed"
                 class="w-full accent-primary focus-visible-outline"
                 aria-label="调节默认语速"
+                @mouseenter="handleElementHover('默认语速调节滑块，可通过拖动调节默认播放语速')"
+                @focus="handleElementHover('默认语速调节滑块，可通过拖动调节默认播放语速')"
               >
             </div>
             
@@ -96,6 +106,8 @@
                 v-model="speechOptimizationLevel"
                 class="w-full accent-primary focus-visible-outline"
                 aria-label="调节语音自然度优化级别"
+                @mouseenter="handleElementHover('语音自然度优化级别调节滑块')"
+                @focus="handleElementHover('语音自然度优化级别调节滑块')"
               >
               <div class="flex justify-between text-xs text-gray-400 mt-1">
                 <span>基础</span>
@@ -113,6 +125,8 @@
           <div class="space-y-4">
             <label 
               class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
+              @mouseenter="handleElementHover('自动播放下一段开关，开启后播放完一段会自动播放下一段')"
+              @focus="handleElementHover('自动播放下一段开关，开启后播放完一段会自动播放下一段')"
             >
               <div class="flex items-center">
                 <i class="fa fa-play-circle-o text-primary mr-3" aria-hidden="true"></i>
@@ -136,6 +150,8 @@
 
             <label 
               class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
+              @mouseenter="handleElementHover('高对比度模式开关，开启后界面会使用更高对比度的颜色')"
+              @focus="handleElementHover('高对比度模式开关，开启后界面会使用更高对比度的颜色')"
             >
               <div class="flex items-center">
                 <i class="fa fa-adjust text-primary mr-3" aria-hidden="true"></i>
@@ -159,6 +175,8 @@
 
             <label 
               class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
+              @mouseenter="handleElementHover('夜间模式开关，开启后界面会使用深色主题')"
+              @focus="handleElementHover('夜间模式开关，开启后界面会使用深色主题')"
             >
               <div class="flex items-center">
                 <i class="fa fa-moon-o text-primary mr-3" aria-hidden="true"></i>
@@ -182,6 +200,8 @@
 
             <label 
               class="flex items-center justify-between p-3 border border-primary/20 rounded-lg cursor-pointer hover:bg-primary/5 transition-tech focus-within:border-primary focus-within:bg-primary/10"
+              @mouseenter="handleElementHover('语音引导开关，开启后可通过语音提示了解界面操作')"
+              @focus="handleElementHover('语音引导开关，开启后可通过语音提示了解界面操作')"
             >
               <div class="flex items-center">
                 <i class="fa fa-volume-up text-primary mr-3" aria-hidden="true"></i>
@@ -211,6 +231,8 @@
                   v-for="mode in performanceModes" 
                   :key="mode.value"
                   class="relative cursor-pointer"
+                  @mouseenter="handleElementHover(`${mode.label}性能模式选项`)"
+                  @focus="handleElementHover(`${mode.label}性能模式选项`)"
                 >
                   <input 
                     type="radio" 
@@ -231,6 +253,8 @@
             <button 
               class="w-full flex items-center justify-center p-3 border border-accent/20 rounded-lg text-gray-300 hover:bg-accent/5 hover:text-accent transition-tech focus-visible-outline"
               @click="clearRecentDocuments"
+              @mouseenter="handleElementHover('清除最近文档记录按钮，点击可清除最近文档记录')"
+              @focus="handleElementHover('清除最近文档记录按钮，点击可清除最近文档记录')"
               aria-label="清除最近文档记录"
             >
               <i class="fa fa-trash-o text-accent mr-3" aria-hidden="true"></i>
@@ -244,6 +268,8 @@
         <button 
           class="px-5 py-2.5 bg-primary/10 text-gray-300 rounded-lg border border-primary/20 hover:bg-primary/20 hover:text-primary transition-tech focus-visible-outline mr-3"
           @click="resetSettings"
+          @mouseenter="handleElementHover('重置为默认值按钮，点击可将所有设置重置为默认值')"
+          @focus="handleElementHover('重置为默认值按钮，点击可将所有设置重置为默认值')"
           aria-label="重置为默认值"
         >
           重置为默认值
@@ -251,6 +277,8 @@
         <button 
           class="px-5 py-2.5 bg-primary hover:bg-secondary text-white rounded-lg shadow-glow-sm transition-tech focus-visible-outline"
           @click="saveSettings"
+          @mouseenter="handleElementHover('保存设置按钮，点击可保存当前设置')"
+          @focus="handleElementHover('保存设置按钮，点击可保存当前设置')"
           aria-label="保存设置"
         >
           保存设置
@@ -397,6 +425,16 @@ export default {
         
         // 应用设置
         this.applySettings(settings);
+      }
+    },
+    
+    /**
+     * 处理元素悬停事件
+     * @param {string} description - 元素描述
+     */
+    handleElementHover(description) {
+      if (accessibility.isSupported() && this.voiceGuide) {
+        accessibility.announce(description);
       }
     }
   },
